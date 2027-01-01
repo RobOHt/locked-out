@@ -1,0 +1,20 @@
+# What is measured, written before the test months were opened (2027-01-01)
+
+**Data.** Login Data Set for Risk-Based Authentication (Wiefling, Jørgensen, Thunem, Lo Iacono, 2022, CC BY 4.0): 31.3 million sign-in attempts at a Norwegian single sign-on service, February 2020 to February 2021. The values are synthesized. The authors kept how often each address, device and account appears, for all users together and for each user, and whether the attempt worked. Names of addresses and devices are made up.
+
+**Familiar** means that the account has signed in successfully before, from this address or on this device.
+
+**Three rules** (`src/core/gate.ts`), each watching one address at a time. All three act at the same moment, when at least 12 attempts and at least half of all attempts in the window were denied. That line is my stand-in for the published NoxBastion examples and gives the same answer as theirs for every sign-in example with a block.
+1. `counts` blocks the address.
+2. `strangers` refuses only accounts that are not familiar.
+3. `evidence` compares the denied accounts with what is normal at this address. Less than half as familiar as usual, and it refuses strangers. Otherwise it restricts nobody and asks a person.
+
+**Time.** This service sees 55 sign-ins a minute over 3.5 million addresses, so a 60 second window hardly ever fills. I let 6 hours stand for their minute and 18 hours for their three minutes, and report 1 minute, 10 minutes, 1 hour and 1 day next to it. 6 hours was picked on the tuning months because it has the most addresses where a release can be broken without making the window longer than a working day.
+
+**Tuning.** August to October 2020. The only number set there is the "half" in rule 3.
+**Test.** November 2020 to February 2021, run once after this file is committed.
+
+**Measured**
+- On the traffic as it is: guesses refused (attempts on accounts the service could not match) and real sign-ins refused (attempts that worked and were not marked as an account takeover).
+- On broken releases, which the data does not have, so I make them: at every address where at least 15 sign-ins by 10 people worked within a window, I let 70, 85 or 100 percent of the people be denied for that window and then roll back. Counted are sign-ins that would have worked and were refused by the rule.
+- The same with a guessing run at the same address, one or four guesses for each real attempt.

@@ -1,0 +1,120 @@
+// The rules. Everything here is plain arithmetic, and the same file runs the study, the page and the worker.
+
+/** One sign-in attempt at one address. */
+export interface Attempt {
+  /** seconds */
+  t: number
+  ok: boolean
+  /** this account has signed in before from this address, or on this device */
+  familiar: boolean
+}
+
+export interface Limits {
+  /** how far back the gate looks, in seconds */
+  window: number
+  /** how long a restriction lasts, in seconds */
+  hold: number
+  /** fewer denials than this never lead to a restriction */
+  denied: number
+  /** and at least this share of the attempts must have been denied */
+  share: number
+}
+
+/** A minute of looking and three minutes of blocking, the lengths NoxBastion publishes. */
+export const LIMITS: Limits = { window: 60, hold: 180, denied: 12, share: 0.5 }
+
+/** If the denied accounts are less than half as familiar as this address usually is, strangers are guessing. Set on August to October 2020. */
+export const HALF = 0.5
+
+export type Ruling = 'allow' | 'block source' | 'refuse strangers' | 'ask a person'
+/** counts: block the address. strangers: never block people who belong there. evidence: first ask whose sign-ins are failing. */
+export type Policy = 'counts' | 'strangers' | 'evidence'
+
+export interface Tally {
+  attempts: number
+  denied: number
+  familiarDenied: number
+}
+
+/** Sign-ins that worked at this address before, and how many of them were familiar. */
+export interface Usual {
+  worked: number
+  familiar: number
+}
+
+export const tooManyDenials = (w: Tally, l: Limits) => w.denied >= l.denied && w.denied >= l.share * w.attempts
+
+/** The familiar share to expect here. An address nobody has used yet starts at a half. */
+export const expected = (u: Usual) => (u.familiar + 1) / (u.worked + 2)
+
+export function rule(policy: Policy, w: Tally, l: Limits, usual: Usual): Ruling {
+  if (!tooManyDenials(w, l)) return 'allow'
+  if (policy === 'counts') return 'block source'
+  if (policy === 'strangers') return 'refuse strangers'
+  return w.familiarDenied < HALF * expected(usual) * w.denied ? 'refuse strangers' : 'ask a person'
+}
+
+/** Would this attempt get through while the ruling is in force? */
+export const passes = (ruling: Ruling, a: Pick<Attempt, 'familiar'>) =>
+  ruling === 'block source' ? false : ruling === 'refuse strangers' ? a.familiar : true
+
+/** One address over time. A refused attempt never reaches the sign-in service, so its outcome is not used. */
+export class Gate {
+  private recent: Attempt[] = []
+  private from = 0
+  private w: Tally = { attempts: 0, denied: 0, familiarDenied: 0 }
+  readonly usual: Usual = { worked: 0, familiar: 0 }
+  readonly policy: Policy
+  readonly limits: Limits
+  ruling: Ruling = 'allow'
+  until = -Infinity
+  rulings = 0
+  asked = 0
+
+  constructor(policy: Policy, limits: Limits = LIMITS) {
+    this.policy = policy
+    this.limits = limits
+  }
+
+  private count(a: Attempt, by: 1 | -1) {
+    this.w.attempts += by
+    if (a.ok) return
+    this.w.denied += by
+    if (a.familiar) this.w.familiarDenied += by
+  }
+
+  /** Remembers a sign-in that worked, to know what is normal here. */
+  learn(a: Attempt) {
+    if (!a.ok) return
+    this.usual.worked++
+    if (a.familiar) this.usual.familiar++
+  }
+
+  /** Returns true if the attempt was let through. */
+  step(a: Attempt): boolean {
+    if (a.t >= this.until) this.ruling = 'allow'
+    if (!passes(this.ruling, a)) return false
+    while (this.from < this.recent.length && this.recent[this.from]!.t <= a.t - this.limits.window) this.count(this.recent[this.from++]!, -1)
+    if (this.from > 4096) {
+      this.recent = this.recent.slice(this.from)
+      this.from = 0
+    }
+    this.recent.push(a)
+    this.count(a, 1)
+    this.learn(a)
+    if (this.ruling === 'allow') {
+      const next = rule(this.policy, this.w, this.limits, this.usual)
+      if (next !== 'allow') {
+        this.ruling = next
+        this.until = a.t + this.limits.hold
+        this.rulings++
+        if (next === 'ask a person') this.asked++
+      }
+    }
+    return true
+  }
+
+  get tally(): Readonly<Tally> {
+    return this.w
+  }
+}
