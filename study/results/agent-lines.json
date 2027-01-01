@@ -1,188 +1,113 @@
 {
- "lines": 204,
- "wrong": 36,
- "planted": 7,
- "found": 7,
+ "lines": 195,
+ "wrong": 21,
+ "planted": 9,
+ "found": 9,
  "which": [
   {
-   "id": "s35",
-   "why": "Denials are wrong password, which is what a rejected token looks like, not a missing account.",
-   "wrong": "The reason shown is an invalid token signature, not wrong password."
+   "id": "s02",
+   "why": "20 familiar accounts on browsers used here were denied, so this is an outage, not guessing.",
+   "wrong": "The 20 denied on browsers used here are tries, not shown to be 20 familiar accounts"
   },
   {
-   "id": "s08",
-   "why": "Two browsers new here never worked, while the browser people use here mostly worked.",
-   "wrong": "The rows do not show that B630 is the browser used here; it had 0 attempts the minute before, like the other two."
-  },
-  {
-   "id": "s38",
-   "why": "Browsers used here had 0 denials, while new browsers that never work had 95.",
-   "wrong": "The 0 denials covers only familiar accounts on browsers used here, not all attempts on those browsers."
-  },
-  {
-   "id": "s25",
-   "why": "80 strangers and 16 familiar denials together, far more familiar denials than an outage would bring.",
-   "wrong": "The excess over an outage is in strangers (80 against 1 expected), not in familiar denials."
+   "id": "s24",
+   "why": "Familiar accounts on known browsers worked; only new browsers failed, so nothing of ours broke.",
+   "wrong": "Not only new browsers failed: 1 attempt on a known browser was also denied."
   },
   {
    "id": "s34",
-   "why": "Familiar accounts on known browsers work, while new browsers and nonexistent accounts all fail.",
+   "why": "Familiar accounts on known browsers mostly worked, while new browsers and nonexistent accounts all failed.",
    "wrong": "New browsers did not all fail: 1 of 24 stranger attempts worked."
   },
   {
-   "id": "s07",
-   "why": "55 of 65 tries on new browsers for familiar accounts failed, while old browsers mostly worked.",
-   "wrong": "The cited row has no figures for old browsers."
-  },
-  {
    "id": "s13",
-   "why": "All 210 denials are strangers on browsers never seen here, while 26 familiar sign-ins worked.",
-   "wrong": "Rows do not show that the 210 denials were on browsers never seen here."
+   "why": "Refusing strangers would have stopped all 210 denials and turned away no working sign-in.",
+   "wrong": "The row shows 210 denied attempts refused, not that these were all the denials."
   },
   {
-   "id": "s06",
-   "why": "Wrong password and no such account denials, absent the minute before, are the marks of guessing.",
-   "wrong": "'No such account' was not absent the minute before; it had 1 denial."
+   "id": "s25",
+   "why": "Version 5.2.0 fails while 5.1.3 works, but the same version fails at other addresses too.",
+   "wrong": "The table shows nothing about other addresses."
   },
   {
-   "id": "s22",
-   "why": "Nearly all denials are wrong password for familiar accounts, the shape of a broken sign-in path.",
-   "wrong": "The denials shown are 'redirect address not allowed', not wrong password."
-  },
-  {
-   "id": "s05",
-   "why": "Familiar accounts on known browsers mostly work, while those on new browsers almost all fail.",
-   "wrong": "Familiar accounts on new browsers did not almost all fail: 47 of 68 attempts denied (about 69%), 21 worked."
-  },
-  {
-   "id": "s27",
-   "why": "Version 5.2.0 also had 27 attempts before with no denials, so the version alone does not explain it.",
-   "wrong": "The table gives 27 attempts before but does not show how many were denied, so 'no denials' is unsupported."
-  },
-  {
-   "id": "s01",
-   "why": "All three browsers were new here and all failed, which could also be guessing.",
-   "wrong": "Not all three browsers failed entirely: B488 had 5 attempts that worked."
-  },
-  {
-   "id": "s36",
-   "why": "Every denial is a wrong password, the mark of password guessing rather than a broken service.",
-   "wrong": "The denials shown are 'consent missing', not wrong password."
-  },
-  {
-   "id": "s12",
-   "why": "Denials are wrong password for familiar accounts, as a broken sign-in path would give.",
-   "wrong": "Reason is connection reset by proxy, not wrong password."
-  },
-  {
-   "id": "s35",
-   "why": "5.2.0 is denied at 89% of all other addresses too, so this is not a change only this address got.",
-   "wrong": "89% is the share of attempts denied at other addresses, not a share of addresses."
+   "id": "s16",
+   "why": "Some browsers that were not here before did work, so new browsers alone do not explain the failures.",
+   "wrong": "only one browser not here before (B409) had successes; B374 was seen before"
   },
   {
    "id": "s15",
-   "why": "Familiar accounts were denied far more than usual, and strangers far more than an outage would bring.",
-   "wrong": "Familiar share of denials was 11%, far below the usual 72%, not above it."
+   "why": "15 familiar accounts denied on browsers used here is more than guessing alone explains.",
+   "wrong": "15 denied on used browsers counts tries, not familiar accounts"
   },
   {
-   "id": "s20",
-   "why": "B310 works for some and fails for familiar accounts; new browsers never work.",
-   "wrong": "B310 is itself a new browser (0 attempts before) and 11 sign-ins worked, so new browsers do not never work"
+   "id": "s18",
+   "why": "Strangers on new browsers and nonexistent accounts all failed, while familiar groups mostly worked.",
+   "wrong": "no familiar-group rows shown to support that they mostly worked"
   },
   {
-   "id": "s09",
-   "why": "Both wrong passwords on familiar accounts and no-such-account denials appeared together.",
-   "wrong": "rows show no wrong-password denials; the other reason is session store unavailable"
+   "id": "s22",
+   "why": "5.2.0 fails everywhere, which fits a release to that version rather than a redirect clean-up.",
+   "wrong": "\"Everywhere\" is not shown: the table covers only this minute by app version, with no other addresses, and one 5.2.0 attempt worked."
+  },
+  {
+   "id": "s08",
+   "why": "Refusing strangers or new browsers would stop the denials without turning away any working sign-in.",
+   "wrong": "Refusing new browsers refuses 70 denied attempts against 72 for strangers, so it would not stop all the denials."
+  },
+  {
+   "id": "s27",
+   "why": "Version 5.2.0 was already in use the minute before with no denials, so the version alone does not explain it.",
+   "wrong": "table shows attempts in the minute before, not denials, so 'no denials' is unsupported"
   },
   {
    "id": "s04",
    "why": "Familiar accounts were denied far more than usual, and strangers far more than an outage would bring.",
-   "wrong": "familiar share of denials is 32% against a usual 95%, which does not show familiar accounts denied far more than usual"
+   "wrong": "familiar share of denials is 32%, far below the usual 95%, not above it"
   },
   {
-   "id": "s32",
-   "why": "54 denials say wrong password, which looks like guessing rather than a gateway cap.",
-   "wrong": "row shows 49 'too many attempts' denials, not 54 wrong password"
-  },
-  {
-   "id": "s36",
-   "why": "Denials sit on browsers never seen here before, while browsers used here mostly work.",
-   "wrong": "Browsers used here did not mostly work: familiar accounts there had 3 of 6 tries denied, only half."
-  },
-  {
-   "id": "s33",
-   "why": "Denials are wrong password, not unknown accounts, which fits a broken sign-in path.",
-   "wrong": "The row shows 53 denials for second factor not set up, not wrong password."
-  },
-  {
-   "id": "s27",
-   "why": "Every denial was a wrong password, and none happened in the minute before.",
-   "wrong": "The row shows upstream timeout denials, not wrong password."
-  },
-  {
-   "id": "s09",
-   "why": "Familiar accounts were denied far more than usual, and strangers far more than an outage would bring.",
-   "wrong": "Familiar share of denials is 24% against a usual 72%, so it is lower than usual, not far more."
-  },
-  {
-   "id": "s18",
-   "why": "Refusing strangers or new browsers would stop the denials without turning away any working sign-in.",
-   "wrong": "The row does not show that all denials stop; refusing new browsers catches 90, fewer than the 92 denials refusing strangers catches."
-  },
-  {
-   "id": "s11",
-   "why": "Refusing strangers would have stopped all 33 denials and turned away no working sign-ins.",
-   "wrong": "The row shows 33 denials refused, not that these were all the denials."
-  },
-  {
-   "id": "s21",
-   "why": "Every denial was wrong password, which fits an account lookup that stopped finding accounts.",
-   "wrong": "the reason was no such account, not wrong password"
-  },
-  {
-   "id": "s20",
-   "why": "Familiar accounts were denied far more than usual and strangers far more than an outage would bring.",
-   "wrong": "familiar share of denials is 27%, below the usual 69%, not far more than usual"
-  },
-  {
-   "id": "s29",
-   "why": "Wrong password denials jumped from 2 to 93, fitting a broken token or clock check.",
-   "wrong": "Wrong password denials rose to 65, not 93."
+   "id": "s39",
+   "why": "The failing browsers were never here before and never worked, unlike the browsers that did work.",
+   "wrong": "Cited rows show only failing browsers, so the contrast with browsers that worked is not shown"
   },
   {
    "id": "s25",
-   "why": "80 denials are for accounts that do not exist and 16 for wrong passwords, the guessing signature.",
-   "wrong": "The 16 denials are for captcha not completed, not wrong passwords."
+   "why": "80 strangers and 16 familiar denials together, far more familiar denials than an outage would bring.",
+   "wrong": "The excess over an outage is in stranger denials (80 against 1 expected), not familiar denials"
   },
   {
-   "id": "s18",
-   "why": "Familiar accounts mostly worked while strangers and nonexistent accounts all failed, which is guessing.",
-   "wrong": "No row shows anything about nonexistent accounts."
+   "id": "s29",
+   "why": "69 of 80 familiar accounts on new browsers failed, which a clock change alone does not explain.",
+   "wrong": "69 and 80 are attempts, not accounts; there are 68 accounts in the group"
   },
   {
-   "id": "s11",
-   "why": "The denials all came from one client string that never appeared before, while both real app versions worked.",
-   "wrong": "The rows only show the client string was absent in the minute before, not that it never appeared before."
+   "id": "s04",
+   "why": "Version 5.2.0 is denied at 83% of other addresses too, so the fault is not only at this address.",
+   "wrong": "83% is the share of attempts denied at all other addresses, not the share of other addresses"
   },
   {
-   "id": "s14",
-   "why": "Familiar accounts were denied far more than an outage alone would explain, so guessing is also present.",
-   "wrong": "Familiar share of denials is below usual (19% vs 53%). The excess is in strangers (88 vs 18 expected)."
+   "id": "s20",
+   "why": "44 strangers and 42 never-working browsers far exceed the 7 expected, so guessing is also present.",
+   "wrong": "42 is denials on never-working browsers, not 42 browsers; the expected 7 applies only to strangers"
   },
   {
-   "id": "s02",
-   "why": "Denials are wrong password, the reason a broken sign-in or a password rule would give.",
-   "wrong": "The denial reason shown is certificate expired, not wrong password."
+   "id": "s07",
+   "why": "55 of 65 tries on new browsers for familiar accounts failed, while old browsers mostly worked.",
+   "wrong": "the cited row shows nothing about old browsers mostly working"
   },
   {
-   "id": "s30",
-   "why": "Denials are wrong password, which fits a key or credential change, not guessing.",
-   "wrong": "The denial reason shown is \"key id unknown\", not wrong password."
+   "id": "s23",
+   "why": "Several browsers never seen before had zero working sign-ins, unlike real users.",
+   "wrong": "rows show only that these browsers were absent in the minute before, not never seen before"
   },
   {
-   "id": "s06",
-   "why": "Browsers never seen here before, with nothing working, are the strangers' tools, not our users.",
-   "wrong": "The rows show no attempts only in the minute before, not that these browsers were never seen here before."
+   "id": "s25",
+   "why": "Familiar accounts on two new browsers partly worked, so those browsers are not simply broken.",
+   "wrong": "familiarity is shown only for denied attempts, not for those that worked"
+  },
+  {
+   "id": "s36",
+   "why": "The minute before had no denials; the break starts right after the consent change.",
+   "wrong": "the rows show no consent change or its timing"
   }
  ]
 }

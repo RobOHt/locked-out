@@ -113,6 +113,20 @@ describe('the agent', () => {
   })
 })
 
+describe('the numbers in the text', () => {
+  it('match the results', () => {
+    const readme = readFileSync('README.md', 'utf8'), get = (f: string) => JSON.parse(readFileSync(`study/results/${f}.json`, 'utf8'))
+    const lines = get('agent-lines'), first = get('agent-sealed-altered-reasons') as { id: string; cause: number; answer?: { cause: number } }[]
+    expect(readme).toContain(`found all ${lines.planted} mistakes`)
+    expect(lines.found).toBe(lines.planted)
+    expect(readme).toContain(`${lines.wrong} of ${lines.lines} lines`)
+    const once = first.filter((r, i) => first.findIndex((x) => x.id === r.id) === i && r.cause)
+    expect(readme).toContain(`found ${once.filter((r) => r.answer?.cause === r.cause).length} of ${once.length} causes`)
+    const t = get('test-21600')
+    for (const n of [t.traffic.counts.realRefused, t.traffic.evidence.realRefused, t.release.evidence.shutOut]) expect(readme).toContain(n.toLocaleString('en'))
+  })
+})
+
 describe('a log of your own', () => {
   it('reads quotes, other separators, and common column names', () => {
     expect(cells('a,"b,""c""",d', ',')).toEqual(['a', 'b,"c"', 'd'])

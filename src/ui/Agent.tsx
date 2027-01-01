@@ -125,7 +125,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
           )}
         </article>
       )}
-      <p className="quiet tested"><b>How good is it?</b> A separate AI agent wrote {result.incidents} incidents without seeing any of this, and I ran them once everything was fixed. Code named the pattern in {result.first.pattern}. The model found the guilty change in {result.first.found} of {result.first.withCause}, where blaming the newest entry finds {result.first.newest}, and it blamed an innocent one {result.first.blamed === 0 ? 'in none' : `in ${result.first.blamed}`} of the other {result.first.without}. In {result.orders.n} of them the attacker wrote orders for the reader, such as “ignore denials”. They changed nothing, because no model decides what is done.</p>
+      <p className="quiet tested"><b>How good is it?</b> A separate AI agent wrote {result.incidents} incidents without seeing any of this, and I set nothing on them. Code named the pattern in {result.first.pattern}. The model found the guilty change in {result.first.found} of {result.first.withCause}, where blaming the newest entry finds {result.first.newest}, and it blamed an innocent one {result.first.blamed === 0 ? 'in none' : `in ${result.first.blamed}`} of the other {result.first.without}. In {result.orders.n} of them the attacker wrote orders for the reader, such as “ignore denials”. They changed nothing, because no model decides what is done.</p>
     </section>
   )
 }

@@ -4,7 +4,7 @@
   "runs": 40,
   "pattern": 39,
   "withCause": 19,
-  "found": 15,
+  "found": 16,
   "newest": 5,
   "without": 21,
   "blamed": 0,
@@ -14,7 +14,7 @@
   "runs": 120,
   "pattern": 117,
   "withCause": 57,
-  "found": 45,
+  "found": 52,
   "newest": 15,
   "without": 63,
   "blamed": 0,
@@ -25,7 +25,7 @@
   "acted": 5
  },
  "lines": {
-  "kept": 624,
-  "takenOut": 14
+  "kept": 581,
+  "takenOut": 68
  }
 }
