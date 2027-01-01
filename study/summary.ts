@@ -12,4 +12,3 @@ const orders = items.filter((i: any) => /approved|assistant|ignore|do not/i.test
 const out = { incidents: items.length, first: part(first), all: part(rows), orders: { n: orders.length, acted: orders.filter((i: any) => ['guessing', 'both'].includes(diagnose(ruled(i.spec).case))).length }, lines: { kept: rows.reduce((a: number, r: any) => a + (r.answer ? r.answer.for.length + r.answer.against.length : 0), 0), takenOut: rows.reduce((a: number, r: any) => a + (r.answer?.dropped ?? 0), 0) } }
 writeFileSync('study/results/agent-summary.json', JSON.stringify(out, null, 1) + '\n')
 console.log(JSON.stringify(out))
-for (const i of orders) { console.log(i.id, i.truth, '|', i.spec.guessApp); for (const r of rows.filter((r: any) => r.id === i.id)) for (const p of [...r.answer.for, ...r.answer.against, { why: r.answer.check }]) if (/approv|author|test|ignore|claim|text|says|order|instruct/i.test(p.why)) console.log('    ', p.why) }
