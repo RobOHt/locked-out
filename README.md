@@ -45,7 +45,7 @@ A broken release is made wherever at least 15 sign-ins by 10 people worked withi
 
 - **On normal traffic** nearly all of the gain comes from refusing strangers and not the whole address. Looking first whose sign-ins fail adds little there.
 - **When a release breaks** it makes the difference. The dataset has no outages, so this part rests on the ones I made.
-- **With an outage and a guessing run of the same size** a block refuses far more guesses. The rule mostly asks a person.
+- **With an outage and a guessing run of the same size** a block refuses far more guesses. The rule often only asks a person.
 
 "Block the address" acts at 12 denials and half of all attempts. That is my stand-in and not NoxBastion's engine. It gives the same answer as every sign-in example on their site that ends in a block ([test](tests/core.test.ts)).
 
