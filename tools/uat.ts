@@ -9,7 +9,7 @@ const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : {
 if (process.env.TEST_KEY) await c.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-test-key': process.env.TEST_KEY! } }))
 const p = await c.newPage()
 const wrong: string[] = []; let n = 0
-p.on('console', (m) => m.type() === 'error' && wrong.push(m.text())); p.on('pageerror', (e) => wrong.push(String(e)))
+p.on('console', (m) => m.type() === 'error' && !/status of 503/.test(m.text()) && wrong.push(m.text())); p.on('pageerror', (e) => wrong.push(String(e)))
 const check = (ok: unknown, what: string) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) process.exitCode = 1 }
 const shot = async (name: string, where?: string) => void (await (where ? p.locator(where) : p).screenshot({ path: `${out}/${++n}-${name}.png` }))
 const press = (l: ReturnType<typeof p.locator>) => (phone ? l.tap() : l.click())
@@ -22,7 +22,7 @@ await shot('first-view')
 check((await p.locator('.pair article').first().locator('circle').count()) === 46 && (await p.locator('.pair article').nth(1).locator('circle').count()) === 46, 'both addresses show 46 sign-ins')
 await press(button('Block address A'))
 check(/You just locked out an office/.test(await p.locator('.pair .after').innerText()), 'the wrong pick says what it did')
-check(/22 of the 29/.test(await p.locator('.pair article').first().innerText()) && /2 of the 29/.test(await p.locator('.pair article').nth(1).innerText()), 'and shows whose sign-ins failed')
+check(/These are people who belong/.test(await p.locator('.pair article').first().innerText()) && /These are strangers/.test(await p.locator('.pair article').nth(1).innerText()), `and shows whose sign-ins failed: ${await p.locator('.reveal b').allInnerTexts()}`)
 await shot('revealed', '.pair')
 
 for (const [name, good] of [['Broken release', async () => (await away(0)) > 50 && (await away(1)) === 0], ['Guessing run', async () => (await away(1)) < (await away(0)) / 3], ['Both at once', async () => (await away(1)) < (await away(0)) / 3], ['From inside the office', async () => (await away(1)) === 0]] as const) {
@@ -48,8 +48,12 @@ writeFileSync('/tmp/lo-own.csv', ['time,ip,user,status', ...Array.from({ length:
 await p.getByLabel('One window is').selectOption('60')
 await p.locator('input[type=file]').setInputFiles('/tmp/lo-own.csv'); await p.waitForFunction(() => /lo-own/.test(document.querySelector('#log')!.textContent!) && document.querySelector('.outcomes'))
 check((await p.locator('.outcomes .counts td').first().innerText()) === '10' && (await p.locator('.outcomes .evidence td').first().innerText()) === '0', 'my own log: a block turns 10 away, evidence nobody')
-writeFileSync('/tmp/lo-bad.csv', 'a,b\n1,2'); await p.locator('input[type=file]').setInputFiles('/tmp/lo-bad.csv'); await p.waitForSelector('#log .problem')
-check(/could not find a column for time, address, account, result/.test(await p.locator('#log .problem').innerText()), 'a file without the columns gets a clear message')
+writeFileSync('/tmp/lo-bad.csv', 'when,who,from,went\n2026-12-30 08:00:00,ann,1.1.1.1,ok'); await p.locator('input[type=file]').setInputFiles('/tmp/lo-bad.csv'); await p.waitForSelector('#log .problem')
+check(/could not find a column for time, address, account, result/.test(await p.locator('#log .problem').innerText()), 'a file with unknown columns gets a clear message')
+for (const [name, i] of [['time', '0'], ['account', '1'], ['address', '2'], ['result', '3']] as const) { await p.locator('.read label', { hasText: new RegExp(`^${name}`) }).locator('select').selectOption(i); await p.waitForTimeout(150) }
+await p.waitForFunction(() => /1 sign-ins at 1 address/.test(document.querySelector('#log')!.textContent!)); check(true, 'and the columns can be chosen')
+await p.route('**/api/agent', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"problem":"The model time for today is used up."}' }))
+await press(button('Both at once')); await press(button('Ask the agent')); await p.waitForSelector('.case'); check(/used up.*Below is an answer/.test(await p.locator('#agent .problem').innerText()), 'when the model time is used up, an earlier answer is shown and named as such'); await p.unroute('**/api/agent')
 if (!phone) { await p.goto(url); for (let i = 0; i < 6; i++) await p.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab'); check(await p.evaluate(() => document.activeElement?.matches('a,button,input,select')), 'Tab reaches the controls') }
 check(!wrong.length, `no errors in the console ${wrong.join(' | ').slice(0, 300)}`)
 await b.close()

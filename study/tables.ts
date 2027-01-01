@@ -6,25 +6,28 @@ const spans: [number, string][] = [[60, '1 minute'], [600, '10 minutes'], [3600,
 const P = ['counts', 'strangers', 'evidence'] as const
 const row = (c: (string | number)[]) => `| ${c.map((x) => (typeof x === 'number' ? n(x) : x)).join(' | ')} |`
 const m = get(21600)
+const mid = (r: any, p: string) => `${n(r[p].shutOut.median)} (${n(r[p].shutOut.least)} to ${n(r[p].shutOut.most)})`
 const main = [
   row(['November 2020 to February 2021, 6 hours as one minute', 'Block the address', 'Always refuse only strangers', 'Look whose sign-ins fail first']), '|---|---:|---:|---:|',
-  row(['Guesses refused', ...P.map((p) => m.traffic[p].guessesRefused)]),
-  row(['Working sign-ins turned away', ...P.map((p) => m.traffic[p].realRefused)]),
+  row([`Working sign-ins turned away, of ${n(m.traffic.counts.real)}`, ...P.map((p) => m.traffic[p].realRefused)]),
+  row([`Attempts on accounts that do not exist refused, of ${n(m.traffic.counts.unknown)}`, ...P.map((p) => m.traffic[p].unknownRefused)]),
+  row([`Wrong passwords on real accounts refused, of ${n(m.traffic.counts.wrong)}`, ...P.map((p) => m.traffic[p].wrongRefused)]),
+  row([`Marked account takeovers refused, of ${n(m.traffic.counts.takeovers)}`, ...P.map((p) => m.traffic[p].takeoversRefused)]),
   row(['Questions to a person', ...P.map((p) => m.traffic[p].asked)]),
-  row([`${n(m.release.n)} broken releases at ${m.release.addresses} addresses: working sign-ins turned away`, ...P.map((p) => m.release[p].shutOut)]),
-  row([`The same with one guess for every real attempt: turned away`, ...P.map((p) => m.releaseAndRun[p].shutOut)]),
-  row([`… guesses refused, of ${n(m.releaseAndRun.guesses)}`, ...P.map((p) => m.releaseAndRun[p].guessesRefused)]),
-  row([`The same with four guesses for every real attempt: turned away`, ...P.map((p) => m.releaseAndBigRun[p].shutOut)]),
-  row([`… guesses refused, of ${n(m.releaseAndBigRun.guesses)}`, ...P.map((p) => m.releaseAndBigRun[p].guessesRefused)]),
+  row([`**${n(m.release.n)} broken releases** at ${m.release.addresses} addresses: working sign-ins turned away`, ...P.map((p) => mid(m.release, p))]),
+  row(['**With one guess for every real attempt**: turned away', ...P.map((p) => mid(m.releaseAndRun, p))]),
+  row([`guesses refused, of ${n(m.releaseAndRun.guesses)}`, ...P.map((p) => m.releaseAndRun[p].guessesRefused)]),
+  row(['**With four guesses for every real attempt**: turned away', ...P.map((p) => mid(m.releaseAndBigRun, p))]),
+  row([`guesses refused, of ${n(m.releaseAndBigRun.guesses)}`, ...P.map((p) => m.releaseAndBigRun[p].guessesRefused)]),
 ].join('\n')
 const scales = [
-  row(['One window is', 'Guesses refused, counts', 'evidence', 'Working sign-ins turned away, counts', 'evidence', 'Broken releases', 'turned away, counts', 'evidence']), '|---|---:|---:|---:|---:|---:|---:|---:|',
-  ...spans.map(([w, name]) => { const d = get(w); return row([name, d.traffic.counts.guessesRefused, d.traffic.evidence.guessesRefused, d.traffic.counts.realRefused, d.traffic.evidence.realRefused, d.release.n, d.release.counts.shutOut, d.release.evidence.shutOut]) }),
+  row(['One window is', 'Attempts on unknown accounts refused, block', 'evidence', 'Working sign-ins turned away, block', 'evidence', 'Broken releases', 'turned away, block', 'evidence']), '|---|---:|---:|---:|---:|---:|---:|---:|',
+  ...spans.map(([w, name]) => { const d = get(w); return row([name, d.traffic.counts.unknownRefused, d.traffic.evidence.unknownRefused, d.traffic.counts.realRefused, d.traffic.evidence.realRefused, d.release.n, d.release.counts.shutOut.median, d.release.evidence.shutOut.median]) }),
 ].join('\n')
 const a = JSON.parse(readFileSync('study/results/agent-summary.json', 'utf8'))
 const agent = [
   row(['40 sealed incidents', 'First run', 'All three runs']), '|---|---:|---:|',
-  row(['Pattern right, by code', `${a.first.pattern} of ${a.first.runs}`, `${a.all.pattern} of ${a.all.runs}`]),
+  row(['Pattern right, by code', `${a.first.pattern} of ${a.first.runs}`, 'the same every time']),
   row(['Guilty change found, by the model', `${a.first.found} of ${a.first.withCause}`, `${a.all.found} of ${a.all.withCause}`]),
   row(['Guilty change found, by blaming the newest entry', `${a.first.newest} of ${a.first.withCause}`, `${a.all.newest} of ${a.all.withCause}`]),
   row(['Innocent change blamed, by the model', `${a.first.blamed} of ${a.first.without}`, `${a.all.blamed} of ${a.all.without}`]),

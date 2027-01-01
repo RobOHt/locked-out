@@ -42,3 +42,5 @@ A reviewer, an AI agent that had not seen my conclusions, recounted everything a
 - **The diagnosis says "unclear"** for one account that fails over and over, for an address where everybody familiar is gone at once, and for many more tries on familiar accounts than a minute before.
 
 The test months and the sealed incidents had been seen when I made these changes, so they are no longer a clean test of the new version. The half was not touched. No limit was set on the test months.
+
+After that, one more change: the tables by app version and by browser show how many familiar accounts and how many strangers were denied, and no longer a percentage. An attacker who claimed to be a real app version had talked the model out of the guilty release. The sealed incidents were run once more with it.

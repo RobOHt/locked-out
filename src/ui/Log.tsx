@@ -52,9 +52,9 @@ export function Log() {
         <details className="read" open={!result || undefined}>
           <summary>How I read the file</summary>
           <div className="fields">
-            {FIELDS.map((f: Field) => <label key={f}>{f === 'device' ? 'browser' : f} <select value={read.columns[f]} onChange={(e) => setColumns({ ...columns, [f]: Number(e.target.value) })}><option value={-1}>{f === 'device' ? 'none' : 'choose'}</option>{read.head.map((h, i) => <option key={i} value={i}>{h || `column ${i + 1}`}</option>)}</select></label>)}
+            {FIELDS.map((f: Field) => <label key={f}>{f === 'device' ? 'browser' : f} <select value={read.columns[f]} onChange={(e) => { const i = Number(e.target.value); setColumns((c) => ({ ...c, [f]: i })) }}><option value={-1}>{f === 'device' ? 'none' : 'choose'}</option>{read.head.map((h, i) => <option key={i} value={i}>{h || `column ${i + 1}`}</option>)}</select></label>)}
           </div>
-          {read.results.length > 0 && <div className="fields">{read.results.map((r) => <label key={r.value}>{r.value || 'empty'} ({n(r.count)}) <select value={r.meaning} onChange={(e) => setMeanings({ ...meanings, [r.value]: e.target.value as Meaning })}><option>worked</option><option>denied</option><option>left out</option></select></label>)}</div>}
+          {read.results.length > 0 && <div className="fields">{read.results.map((r) => <label key={r.value}>{r.value || 'empty'} ({n(r.count)}) <select value={r.meaning} onChange={(e) => { const m = e.target.value as Meaning; setMeanings((x) => ({ ...x, [r.value]: m })) }}><option>worked</option><option>denied</option><option>left out</option></select></label>)}</div>}
         </details>
       )}
       {result && counts && (

@@ -140,7 +140,7 @@ describe('the numbers in the text', () => {
     const once = first.filter((r, i) => first.findIndex((x) => x.id === r.id) === i && r.cause)
     expect(readme).toContain(`found ${once.filter((r) => r.answer?.cause === r.cause).length} of ${once.length} causes`)
     const t = get('test-21600')
-    for (const n of [t.traffic.counts.realRefused, t.traffic.evidence.realRefused, t.release.evidence.shutOut]) expect(readme).toContain(n.toLocaleString('en'))
+    for (const n of [t.traffic.counts.realRefused, t.traffic.evidence.realRefused, t.release.evidence.shutOut.median]) expect(readme).toContain(n.toLocaleString('en'))
   })
 })
 

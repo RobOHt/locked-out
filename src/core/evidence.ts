@@ -88,13 +88,13 @@ function by(c: Case, field: 'app' | 'device'): Table {
   const before = c.events.filter((e) => e.t < c.from)
   const line = (name: string, is: (e: Event) => boolean) => {
     const e = now.filter(is), denied = e.filter((x) => !x.ok)
-    return [name, before.filter(is).length, e.length, e.length - denied.length, denied.length, distinct(denied, 'account'), pct(denied.filter((x) => x.familiar).length, denied.length)]
+    return [name, before.filter(is).length, e.length, e.length - denied.length, denied.length, accounts(denied.filter((x) => x.familiar)), accounts(denied.filter((x) => !x.familiar))]
   }
   const names = [...Map.groupBy(now, (e) => e[field])].sort((x, y) => y[1].length - x[1].length).map(([n]) => n)
   const first = names.slice(0, MOST), rest = new Set(names.slice(MOST))
   return {
     title: field === 'app' ? 'This minute by app version' : 'This minute by browser',
-    columns: [field === 'app' ? 'app version' : 'browser', 'attempts in the minute before', 'attempts now', 'worked', 'denied', 'accounts denied', 'of the denied, familiar'],
+    columns: [field === 'app' ? 'app version' : 'browser', 'attempts in the minute before', 'attempts now', 'worked', 'denied', 'familiar accounts denied', 'strangers denied'],
     rows: [...first.map((n) => line(n, (e) => e[field] === n)), ...(rest.size ? [line(`${rest.size} others together`, (e) => rest.has(e[field]))] : [])],
     note: field === 'app' ? 'The app version is what the client says about itself. Anybody can send any text here.' : 'Many people share a browser, so many accounts on one browser are normal. A browser that was not here before and never works is not.',
   }
