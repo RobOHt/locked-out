@@ -1,9 +1,14 @@
 // Sign-ins of one address over time. Above the line they worked, below it they were denied.
+import { useSyncExternalStore } from 'react'
+
 export interface Dot { t: number; ok: boolean; familiar?: boolean; refused?: boolean; guess?: boolean }
 
 const R = 4.2
+const narrow = matchMedia('(max-width: 820px)')
+const useNarrow = () => useSyncExternalStore((f) => { narrow.addEventListener('change', f); return () => narrow.removeEventListener('change', f) }, () => narrow.matches)
 
-export function Dots({ dots, from, to, height = 132, show, bands = [], label, width = 560 }: { dots: Dot[]; from: number; to: number; height?: number; show: 'result' | 'people'; bands?: { from: number; to: number; kind: string }[]; label: string; width?: number }) {
+export function Dots({ dots, from, to, height = 132, show, bands = [], label, width: wide = 560 }: { dots: Dot[]; from: number; to: number; height?: number; show: 'result' | 'people'; bands?: { from: number; to: number; kind: string }[]; label: string; width?: number }) {
+  const width = Math.min(wide, useNarrow() ? 430 : wide)
   const mid = height * 0.42
   const x = (t: number) => 8 + ((t - from) / (to - from)) * (width - 16)
   const heights = new Map<string, number>()

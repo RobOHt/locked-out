@@ -29,7 +29,7 @@ export function Study() {
       </div>
       <ul className="limits">
         <li><b>What it costs.</b> A person was asked {n(t.evidence.asked)} times, about {Math.round(t.evidence.asked / 120)} a day for a service with 97,000 sign-ins a day. In the hardest case {share(b.evidence.guessesRefused, b.guesses)}% of the guesses were refused, where a block of the address stops {share(b.counts.guessesRefused, b.guesses)}%.</li>
-        <li><b>One unfamiliar sign-in means little.</b> About half of the real ones in this data are from an address and a browser the account has not used before. Only twelve or more together say something, so the rule never judges a single person.</li>
+        <li><b>One unfamiliar sign-in means little.</b> About half of the real ones in this data are from an address and a browser the account has not used before. Only twelve or more together say something, so no alarm goes off over one person.</li>
         <li><b>It does not see a careful attacker.</b> Most guesses in the data come so slowly that no alarm goes off. And guesses at the accounts of this office, from inside it, look familiar, which is why the last example above goes to a person.</li>
         <li><b>The clock is stretched.</b> This service is quiet, with 55 sign-ins a minute over 3.5 million addresses, so six hours of it stand for one minute here. The <a href="https://github.com/RobOHt/locked-out#results">results for other lengths</a> are in the code.</li>
       </ul>

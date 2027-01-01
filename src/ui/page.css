@@ -32,7 +32,7 @@ button.main { background: var(--ink); color: #fff; border-color: var(--ink); } b
 .after { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 16px 0 0; font-size: 16px; }
 .source { margin-top: 22px; color: var(--soft); font-size: 15.5px; max-width: 50em; }
 .key { display: inline-flex; align-items: center; gap: 7px; color: var(--soft); }
-.key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--no); } .key .ring { background: none; border: 2px solid var(--no); } .key .up { background: var(--yes); } .key .gone { background: none; border: 2px solid var(--gone); position: relative; } .key .gone::after { content: ''; position: absolute; left: -3px; right: -3px; top: 2.7px; height: 2px; background: var(--gone); rotate: -45deg; }
+.key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--no); } .key .ring { background: none; border: 2px solid var(--no); } .key .up { background: var(--yes); } .key .away { background: var(--ink); }
 
 .dots { display: block; width: 100%; height: auto; }
 .dots line { stroke: #bfc4bd; stroke-width: 1; }
@@ -51,7 +51,7 @@ button.main { background: var(--ink); color: #fff; border-color: var(--ink); } b
 
 .switches { display: grid; gap: 4px; margin-bottom: 18px; } .switches label { display: flex; gap: 10px; align-items: center; min-height: 32px; } .switches input { width: 19px; height: 19px; accent-color: var(--ink); flex: none; } .switches label:has(:disabled) { opacity: 0.5; }
 .ask { display: flex; gap: 20px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; } .ask button { flex: none; }
-.steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 2px; } .steps summary { cursor: pointer; padding: 7px 0; } .steps summary b { font-weight: 500; } .wait { color: var(--soft); padding: 7px 0; } .wait::after { content: '…'; }
+.steps { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; } .steps li:has([open]) { flex-basis: 100%; } .steps details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; } .steps summary { cursor: pointer; padding: 9px 0; font-size: 15px; } .steps summary b { font-weight: 500; } .wait { color: var(--soft); padding: 7px 0; } .wait::after { content: '…'; }
 .scroll { overflow-x: auto; } table { border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; margin: 4px 0 10px; } th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; } thead th { color: var(--soft); font-weight: 500; }
 .quiet { color: var(--soft); font-size: 15.5px; margin-top: 10px; } .problem { background: var(--wash); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
 .case { margin-top: 18px; } .case > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; align-items: baseline; margin-bottom: 18px; } .case > header h3 { font-size: 26px; letter-spacing: -0.02em; } .case > header span { color: var(--soft); font-size: 15px; }

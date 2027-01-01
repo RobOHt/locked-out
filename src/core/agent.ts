@@ -37,7 +37,7 @@ To read tables: {"look": ["changes", "other_addresses"]}. Ask for one to three a
 To finish: {"answer": {"entries": [{"row": 1, "could": "..."}], "cause": 2, "for": [{"table": "who_was_denied", "rows": [2, 3], "why": "..."}], "against": [...], "missing": ["..."], "check": "..."}}
 - "entries": every row of the change log, with one sentence of at most 15 words on whether it can explain who was denied.
 - "cause": the row number in the change log, or 0 if no entry explains it.
-- "for": two to four points. "against": points that speak against the pattern, or an empty list.
+- "for": two to four points. "against": rows that do not fit the pattern and would make a careful person doubt it. Most cases have none, and then the list is empty. A row that rules out another story is a point for the pattern.
 - Each point names one table you have read and one to three row numbers in it. "why" is one plain sentence of at most 25 words. Copy its numbers from those rows, and calculate nothing.
 - "missing": what you could not see and would need, or an empty list. Only name things that no table shows.
 - "check": the one thing a person should check next, in one sentence.`

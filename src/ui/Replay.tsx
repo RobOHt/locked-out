@@ -43,7 +43,7 @@ export function Replay({ story, spec, open, change }: Incident) {
         {LANES.map((l) => <Lane key={l.policy} spec={spec} {...l} />)}
         <p className="axis"><span>0:00</span><span style={{ left: `${(100 * ALARM) / END}%` }}>1:00 trouble starts</span><span style={{ left: '40%' }}>2:00 rollback</span><span className="end">5:00</span></p>
       </div>
-      <p className="after"><span className="key"><i className="full" /> signed in here before</span><span className="key"><i className="ring" /> never seen here</span><span className="key"><i className="gone" /> refused by the rule</span><span>Above the line it would have worked, below it was denied.</span></p>
+      <p className="after"><span className="key"><i className="full" /> signed in here before</span><span className="key"><i className="ring" /> never seen here</span><span className="key"><i className="away" /> would have worked, but the rule turned it away</span><span className="key">Above the line: worked. Below: denied.</span></p>
     </section>
   )
 }
