@@ -26,3 +26,7 @@
 - Code names the pattern (`diagnose`). On the practice incidents, every model I asked to do that was worse.
 - The model names the guilty entry of the change log. It is compared with blaming the newest entry whenever code says that something of ours broke.
 - The sealed incidents are run three times each, once everything is committed. The first result counts.
+
+## What went wrong in the first sealed run
+
+The worker accepted only three reasons for a denial and turned all others into "wrong password", so 20 of the 40 sealed incidents reached the model altered. I saw it when a stronger model read every line of the agent next to its rows. The first run is kept in `results/agent-sealed-altered-reasons.json`. I had looked at its output by then. Two things changed before the second run: the reasons go through as written, and the agent takes a second look at its own lines and removes those that misread a row. The prompt that finds the cause did not change.

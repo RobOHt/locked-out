@@ -42,11 +42,11 @@ export function readSpec(x: any): Spec | null {
   if (!x || typeof x !== 'object') return null
   return {
     place: Math.floor(within(x.place, 0, places - 1)), seed: Math.floor(within(x.seed, 1, 1e6)),
-    breaks: within(x.breaks, 0, 1), breakReason: ['wrong password', 'session not valid', 'server error'].includes(x.breakReason) ? x.breakReason : 'wrong password',
-    guesses: Math.floor(within(x.guesses, 0, 300)), names: ['random', 'leaked', 'colleagues'].includes(x.names) ? x.names : 'random',
+    breaks: within(x.breaks, 0, 1), breakReason: text(x.breakReason, 80) || 'wrong password',
+    guesses: Math.floor(within(x.guesses, 0, 400)), names: ['random', 'leaked', 'colleagues'].includes(x.names) ? x.names : 'random',
     devices: Math.floor(within(x.devices, 1, 300)), guessApp: text(x.guessApp, 200) || APP.before,
     changes: (Array.isArray(x.changes) ? x.changes : []).slice(0, 5).map((c: any) => ({ ago: Math.floor(within(c?.ago, 0, 100000)), text: text(c?.text, 200) })).filter((c: { text: string }) => c.text),
-    elsewhere: (Array.isArray(x.elsewhere) ? x.elsewhere : []).slice(0, 5).map((e: any) => [text(e?.[0], 40), Math.floor(within(e?.[1], 0, 1e6)), Math.floor(within(e?.[2], 0, 1e6))] as [string, number, number]),
+    elsewhere: (Array.isArray(x.elsewhere) ? x.elsewhere : []).slice(0, 5).map((e: any) => [text(e?.[0], 200), Math.floor(within(e?.[1], 0, 1e6)), Math.floor(within(e?.[2], 0, 1e6))] as [string, number, number]),
   }
 }
 

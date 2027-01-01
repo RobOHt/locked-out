@@ -91,6 +91,26 @@ export function check(a: Answer, seen: Seen[], c: Case): Checked {
   }
 }
 
+export const VERIFY = `You check sentences against the table rows they cite. For each sentence, decide whether everything it states about the data is true according to these rows, headings and note.
+A sentence is false if it
+- names a reason, browser, version or group that the cited rows do not show,
+- mixes up columns, for example attempts and accounts, or a share of attempts and a share of addresses,
+- turns a comparison around, for example "more familiar than usual" when the row shows a lower share than usual,
+- says "all", "every", "none" or "never" when a row shows an exception.
+Conclusions such as "so this is guessing" are opinions. Do not judge them.
+Reply with one JSON object and nothing else: {"checked": [{"n": 1, "rows_say": "at most 12 words", "true": false}]}. One entry for every sentence.`
+
+/** A second look at the sentences, because a sentence can use the right numbers and still misread the row. */
+async function misread(points: Point[], seen: Seen[], ask: Ask): Promise<Set<number>> {
+  if (!points.length) return new Set()
+  const items = points.map((p, i) => { const t = seen.find((s) => s.tool === p.table)!.table; return { n: i + 1, sentence: p.why, table: t.title, rows: p.rows.map((r) => Object.fromEntries(t.columns.map((c, j) => [c, t.rows[r - 1]![j]]))), note: t.note } })
+  const text = await ask([{ role: 'system', content: VERIFY }, { role: 'user', content: JSON.stringify(items) }])
+  try {
+    const x = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
+    return new Set((x.checked as { n: number; true: boolean }[]).filter((e) => e.true === false).map((e) => e.n - 1))
+  } catch { return new Set() }
+}
+
 export type Message = { role: 'system' | 'user' | 'assistant'; content: string }
 export type Ask = (messages: Message[]) => Promise<string>
 
@@ -107,7 +127,10 @@ export async function investigate(c: Case, ruling: Ruling, ask: Ask, say: (s: Se
     if (!t) { messages.push({ role: 'user', content: 'That was not one of the two forms. Reply with one JSON object, either {"look": [...]} or {"answer": {...}}.' }); continue }
     if ('answer' in t) {
       if (!seen.some((s) => s.tool === 'changes')) { messages.push({ role: 'user', content: 'Read the change log first.' }); continue }
-      return { answer: check(t.answer, seen, c), seen, turns: turn }
+      const answer = check(t.answer, seen, c)
+      const bad = await misread([...answer.for, ...answer.against], seen, ask)
+      const keep = (l: Point[], from: number) => l.filter((_, i) => !bad.has(from + i))
+      return { answer: { ...answer, for: keep(answer.for, 0), against: keep(answer.against, answer.for.length), dropped: answer.dropped + bad.size }, seen, turns: turn }
     }
     const fresh = t.look.filter((n) => !seen.some((s) => s.tool === n))
     for (const tool of fresh) { const s = { tool, table: TOOLS[tool].run(c) }; seen.push(s); say(s) }

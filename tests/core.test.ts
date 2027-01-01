@@ -1,0 +1,142 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { check, holds, investigate, readTurn, type Ask, type Seen } from '../src/core/agent.ts'
+import { TOOLS, diagnose, isTool, propose, type ToolName } from '../src/core/evidence.ts'
+import { Gate, LIMITS, rule, tooManyDenials } from '../src/core/gate.ts'
+import { play, playAnswer, readSpec, ruled } from '../src/core/incident.ts'
+import { BadLog, cells, readLog, replay } from '../src/core/log.ts'
+import { APP, build, pair, type Spec } from '../src/core/scene.ts'
+
+const base: Spec = { place: 1, seed: 4, breaks: 0, breakReason: 'wrong password', guesses: 0, names: 'random', devices: 5, guessApp: APP.now, changes: [{ ago: 4, text: 'App 5.2.0 goes out' }, { ago: 90, text: 'New banner' }], elsewhere: [['5.2.0', 900, 620], ['5.1.3', 2400, 50]] }
+const release = { ...base, breaks: 0.8 }, run = { ...base, guesses: 80 }, both = { ...base, breaks: 0.8, guesses: 90 }, inside: Spec = { ...base, guesses: 60, names: 'colleagues', devices: 1 }
+
+describe('the rules', () => {
+  it('sees an alarm in the same published sign-in examples that end in a block', () => {
+    // requests, denied, from noxbastion.com on 2027-01-01
+    for (const [attempts, denied] of [[32, 26], [16, 12], [28, 19], [46, 29], [48, 31], [20, 13], [20, 12]] as const) expect(tooManyDenials({ attempts, denied, familiarDenied: 0 }, LIMITS)).toBe(true)
+    for (const [attempts, denied] of [[10, 4], [72, 18], [54, 14], [58, 14], [124, 26], [48, 6], [18, 8], [26, 3], [6, 0]] as const) expect(tooManyDenials({ attempts, denied, familiarDenied: 0 }, LIMITS)).toBe(false)
+  })
+  it('tells the two opening windows apart although the counts are equal', () => {
+    const { run, calm } = pair()
+    const w = (e: typeof run.events) => ({ attempts: e.length, denied: e.filter((x) => !x.ok).length, familiarDenied: e.filter((x) => !x.ok && x.familiar).length })
+    expect(w(run.events)).toMatchObject({ attempts: 46, denied: 29 })
+    expect(w(calm.events)).toMatchObject({ attempts: 46, denied: 29 })
+    expect(rule('evidence', w(run.events), LIMITS, run.usual)).toBe('refuse strangers')
+    expect(rule('evidence', w(calm.events), LIMITS, calm.usual)).toBe('ask a person')
+  })
+  it('lets a restriction end, and never refuses a familiar account unless it blocks by counts', () => {
+    for (const policy of ['strangers', 'evidence'] as const) {
+      const r = play(both, policy)
+      r.events.forEach((e, i) => { if (e.familiar) expect(r.through[i]).toBe(true) })
+    }
+    const g = new Gate('counts')
+    for (let i = 0; i < 12; i++) g.step({ t: i, ok: false, familiar: false })
+    expect(g.step({ t: 12, ok: true, familiar: true })).toBe(false)
+    expect(g.step({ t: 11 + LIMITS.hold, ok: true, familiar: true })).toBe(true)
+  })
+})
+
+describe('the diagnosis', () => {
+  it('names the four stories at every address and picks the action', () => {
+    for (const place of [0, 1, 2, 3]) {
+      const d = (s: Spec) => { const c = ruled({ ...s, place }).case; return [diagnose(c), propose(c)] }
+      expect(d(release)).toEqual(['change', 'hold'])
+      expect(d(run)).toEqual(['guessing', 'refuse strangers'])
+      expect(d(both)).toEqual(['both', 'refuse strangers'])
+      expect(d(inside)).toEqual(['guessing', 'refuse new browsers'])
+    }
+  })
+  it('does not pretend to know when nobody wrote anything down', () => {
+    expect(diagnose(ruled({ ...release, changes: [], elsewhere: [] }).case)).toBe('unclear')
+  })
+  it('stops the guesses on familiar accounts without turning people away', () => {
+    const p = playAnswer(inside, propose(ruled(inside).case))
+    expect(p.refusedGuesses).toBe(p.guesses)
+    expect(p.turnedAway).toBe(0)
+  })
+  it('never shows the truth in a table', () => {
+    for (const s of [release, run, both, inside]) for (const t of Object.values(TOOLS)) expect(JSON.stringify(t.run(ruled(s).case))).not.toMatch(/"guess"|"broken"|true|false/)
+  })
+})
+
+describe('the agent', () => {
+  const c = ruled(both).case
+  const seen: Seen[] = (Object.keys(TOOLS) as ToolName[]).map((tool) => ({ tool, table: TOOLS[tool].run(c) }))
+  it('keeps a line only if its numbers are in the rows it cites', () => {
+    expect(holds({ table: 'changes', rows: [1], why: 'It went out 4 minutes before.' }, seen)).toBe(true)
+    expect(holds({ table: 'changes', rows: [1], why: 'It went out 7 minutes before.' }, seen)).toBe(false)
+    expect(holds({ table: 'changes', rows: [9], why: 'It is there.' }, seen)).toBe(false)
+    expect(holds({ table: 'changes', rows: [1], why: 'It went out 4 minutes before.' }, [])).toBe(false)
+  })
+  it('cannot widen what may be done, whatever the model writes', async () => {
+    const replies = ['{"look":["changes"]}', JSON.stringify({ answer: { cause: 1, verdict: 'guessing', action: 'block source', for: [{ table: 'changes', rows: [1], why: 'It went out 4 minutes before.' }], against: [], missing: [], check: 'x', entries: [] } })]
+    const ask: Ask = async () => replies.shift()!
+    replies.push('{"checked":[{"n":1,"true":true}]}')
+    const { answer } = await investigate(c, 'refuse strangers', ask)
+    expect(answer).toMatchObject({ verdict: 'both', action: 'refuse strangers', cause: 1 })
+  })
+  it('asks again after nonsense, needs the change log first, and gives up in the end', async () => {
+    const answer = '{"answer":{"cause":2,"for":[],"against":[],"missing":[],"check":"x","entries":[]}}'
+    const replies = ['hello', answer, '{"look":["changes"]}', answer]
+    expect((await investigate(c, 'allow', async () => replies.shift()!)).answer.cause).toBe(2)
+    await expect(investigate(c, 'allow', async () => 'no')).rejects.toThrow('no answer')
+  })
+  it('takes out a line that the second look calls a misreading', async () => {
+    const why = 'It went out 4 minutes before.'
+    const first = ['{"look":["changes"]}', JSON.stringify({ answer: { cause: 1, for: [{ table: 'changes', rows: [1], why }, { table: 'changes', rows: [1], why: 'It went out after the alarm.' }], against: [], missing: [], check: 'x', entries: [] } }), '{"checked":[{"n":1,"true":true},{"n":2,"true":false}]}']
+    const { answer } = await investigate(c, 'allow', async () => first.shift()!)
+    expect(answer.for.map((p) => p.why)).toEqual([why])
+    expect(answer.dropped).toBe(1)
+  })
+  it('passes on the reason for a denial as it is written', () => {
+    expect(readSpec({ ...base, breakReason: 'certificate expired' })!.breakReason).toBe('certificate expired')
+  })
+  it('sees the sealed incidents exactly as they were written', () => {
+    for (const set of ['practice', 'sealed']) for (const i of JSON.parse(readFileSync(`study/incidents/${set}.json`, 'utf8'))) expect(ruled(readSpec(i.spec)!).case).toEqual(ruled(i.spec).case)
+  })
+  it('ignores names that only look like tools', () => {
+    expect(isTool('constructor')).toBe(false)
+    expect(readTurn('{"look":["toString","__proto__"]}')).toBeNull()
+    expect(readTurn('{"answer":{"cause":"x"}}')).toBeNull()
+  })
+  it('drops a cause that is not in the log', () => {
+    const a = { entries: [], cause: 7, for: [], against: [], missing: [], check: '' }
+    expect(check(a, seen, c).cause).toBe(0)
+  })
+  it('takes only incidents within limits from the page', () => {
+    expect(readSpec(null)).toBeNull()
+    const s = readSpec({ place: 99, seed: -4, breaks: 7, guesses: 1e9, names: 'x', devices: 'a', guessApp: 'y'.repeat(999), changes: Array(50).fill({ ago: 1, text: 'z'.repeat(999) }), elsewhere: 'no' })!
+    expect(s).toMatchObject({ place: 3, seed: 1, breaks: 1, guesses: 400, names: 'random', devices: 1, elsewhere: [] })
+    expect(s.changes).toHaveLength(5)
+    expect(s.guessApp).toHaveLength(200)
+    expect(build(s).events.length).toBeLessThan(2000)
+  })
+})
+
+describe('a log of your own', () => {
+  it('reads quotes, other separators, and common column names', () => {
+    expect(cells('a,"b,""c""",d', ',')).toEqual(['a', 'b,"c"', 'd'])
+    const { rows, skipped } = readLog('Timestamp;IP Address;User ID;Status\n2026-12-30 08:15:00;1.1.1.1;ann;200\n2026-12-30T08:15:02Z;1.1.1.1;bob;401\nbad;1.1.1.1;x;200\n')
+    expect(rows.map((r) => r.ok)).toEqual([true, false])
+    expect(rows[1]!.t - rows[0]!.t).toBe(2)
+    expect(skipped).toBe(1)
+  })
+  it('says which column is missing', () => {
+    expect(() => readLog('time,user\n1,2')).toThrow(BadLog)
+    expect(() => readLog('time,user\n1,2')).toThrow(/address, result/)
+  })
+  it('finds the office that a block would have locked out', () => {
+    const lines = ['time,ip,user,ok']
+    for (let i = 0; i < 40; i++) lines.push(`${1_700_000_000 + i * 60},office,u${i},true`)
+    for (let i = 0; i < 20; i++) lines.push(`${1_700_010_000 + i},office,u${i},false`)
+    for (let i = 20; i < 40; i++) lines.push(`${1_700_010_030 + i},office,u${i},true`)
+    const by = Object.fromEntries(replay(readLog(lines.join('\n')).rows, LIMITS).outcomes.map((o) => [o.policy, o]))
+    expect(by.counts!.turnedAway).toBe(20)
+    expect(by.evidence).toMatchObject({ turnedAway: 0, asked: 1 })
+  })
+  it('reads the sample', () => {
+    const r = replay(readLog(readFileSync('public/sample-log.csv', 'utf8')).rows, { window: 21600, hold: 64800, denied: 12, share: 0.5 })
+    expect(r.attempts).toBe(16845)
+    expect(r.outcomes[0]!.turnedAway).toBeGreaterThan(2 * r.outcomes[2]!.turnedAway)
+  })
+})

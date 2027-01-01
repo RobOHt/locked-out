@@ -35,8 +35,8 @@ export function Replay({ story, spec, open, change }: Incident) {
         {(Object.keys(STORIES) as Story[]).map((s) => <button key={s} aria-pressed={s === story} onClick={() => open(s)}>{STORIES[s].name}</button>)}
       </div>
       <div className="sliders">
-        <label>People whose sign-in breaks <output>{Math.round(spec.breaks * 100)}%</output><input type="range" min={0} max={100} step={5} value={Math.round(spec.breaks * 100)} onChange={(e) => change({ breaks: Number(e.target.value) / 100 })} /></label>
-        <label>Guesses per minute <output>{spec.guesses}</output><input type="range" min={0} max={200} step={5} value={spec.guesses} onChange={(e) => change({ guesses: Number(e.target.value) })} /></label>
+        <label>People whose sign-in breaks <b>{Math.round(spec.breaks * 100)}%</b><input type="range" min={0} max={100} step={5} value={Math.round(spec.breaks * 100)} onChange={(e) => change({ breaks: Number(e.target.value) / 100 })} /></label>
+        <label>Guesses per minute <b>{spec.guesses}</b><input type="range" min={0} max={200} step={5} value={spec.guesses} onChange={(e) => change({ guesses: Number(e.target.value) })} /></label>
         <label>They guess <select value={spec.names} onChange={(e) => change({ names: e.target.value as Spec['names'] })}><option value="random">made up names</option><option value="leaked">a leaked list</option><option value="colleagues">accounts of this office</option></select></label>
       </div>
       <div className="lanes">

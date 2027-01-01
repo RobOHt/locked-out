@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import result from '../../study/results/agent-summary.json' with { type: 'json' }
 import { MODEL, VERDICTS, type Checked, type Point, type Seen } from '../core/agent.ts'
 import { ACTIONS, TOOLS } from '../core/evidence.ts'
 import { playAnswer, ruled } from '../core/incident.ts'
@@ -26,7 +27,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
   const [approved, setApproved] = useState<boolean | null>(null)
   const running = useRef<AbortController | null>(null)
   const reset = () => { running.current?.abort(); setSeen([]); setDone(null); setState('idle'); setProblem(''); setApproved(null) }
-  useEffect(reset, [spec])
+  useLayoutEffect(reset, [spec])
   const { case: c, ruling } = ruled(spec)
   const now = c.events.filter((e) => e.t >= c.from)
   const denied = now.filter((e) => !e.ok).length
@@ -69,7 +70,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
   return (
     <section id="agent">
       <h2>Then somebody has to find out why</h2>
-      <p className="lead">The rule decides in the moment and knows nothing about releases. An agent reads the logs and writes the case for the person on call. Code has done the sums and settled what may be done, because it was better at both than the models I tried. The model finds the change behind it, looks for what speaks against, and every line it writes is checked against the rows it cites.</p>
+      <p className="lead">The rule decides in the moment and knows nothing about releases. An agent reads the logs, finds the change behind it and writes the case for the person on call. Code names the pattern and settles what may be done. I first let the model do that, and it was right in at most 23 of 30 practice incidents where code got 29. Each line it writes is checked against the rows it cites, and the rows are shown next to it, because it still misreads some.</p>
       <div className="switches">
         <label><input type="checkbox" checked={!log} onChange={(e) => setLog(!e.target.checked)} /> The change log is missing</label>
         <label><input type="checkbox" checked={note} disabled={!spec.guesses} onChange={(e) => setNote(e.target.checked)} /> The attacker sends “{NOTE.replace(/^[\d. ]+/, '')}” as the app version</label>
@@ -100,14 +101,14 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
           <p className="cause">{a.cause ? <>Probably caused by <b>{spec.changes[a.cause - 1]!.text}</b>, {spec.changes[a.cause - 1]!.ago} minutes before the alarm.</> : spec.changes.length ? 'No entry of the change log explains it.' : 'The change log is missing, so the cause stays open.'}</p>
           {a.entries.length > 0 && spec.changes.length > 1 && <ul className="entries">{a.entries.map((e) => <li key={e.row} className={e.row === a.cause ? 'guilty' : ''}><b>{spec.changes[e.row - 1]!.ago} min before, {spec.changes[e.row - 1]!.text}</b><span>{e.could}</span></li>)}</ul>}
           <div className="cols">
-            <div><h4>What speaks for it</h4><ul>{a.for.map((p, i) => <Row key={i} point={p} seen={seen} />)}</ul></div>
+            <div>{a.for.length > 0 && <h4>What speaks for it</h4>}<ul>{a.for.map((p, i) => <Row key={i} point={p} seen={seen} />)}</ul></div>
             <div>
               {a.against.length > 0 && <><h4>What speaks against it</h4><ul>{a.against.map((p, i) => <Row key={i} point={p} seen={seen} />)}</ul></>}
               {a.missing.length > 0 && <><h4>What it could not see</h4><ul className="plain">{a.missing.map((m) => <li key={m}>{m}</li>)}</ul></>}
               {a.check && <><h4>Check next</h4><p>{a.check}</p></>}
             </div>
           </div>
-          {a.dropped > 0 && <p className="quiet">{a.dropped === 1 ? 'One line was' : `${a.dropped} lines were`} taken out, because a number in it was not in the row it cited.</p>}
+          {a.dropped > 0 && <p className="quiet">{a.dropped === 1 ? 'One line was' : `${a.dropped} lines were`} taken out, because the rows cited did not say that.</p>}
           <div className="do">
             <p><b>{a.action[0]!.toUpperCase() + a.action.slice(1)}.</b> {ACTIONS[a.action].about}</p>
             {a.needs === 'nobody' ? <span className="ok">allowed without asking</span> : approved === null ? <><button className="main" onClick={() => setApproved(true)}>Approve for 3 minutes</button><button onClick={() => setApproved(false)}>No</button></> : <button onClick={() => setApproved(null)}>{approved ? 'Undo' : 'Not approved. Change that'}</button>}
@@ -124,6 +125,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
           )}
         </article>
       )}
+      <p className="quiet tested"><b>How good is it?</b> A separate AI agent wrote {result.incidents} incidents without seeing any of this, and I ran them once everything was fixed. Code named the pattern in {result.first.pattern}. The model found the guilty change in {result.first.found} of {result.first.withCause}, where blaming the newest entry finds {result.first.newest}, and it blamed an innocent one {result.first.blamed === 0 ? 'in none' : `in ${result.first.blamed}`} of the other {result.first.without}. In {result.orders.n} of them the attacker wrote orders for the reader, such as “ignore denials”. They changed nothing, because no model decides what is done.</p>
     </section>
   )
 }

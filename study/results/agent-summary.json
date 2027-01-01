@@ -1,0 +1,31 @@
+{
+ "incidents": 40,
+ "first": {
+  "runs": 40,
+  "pattern": 39,
+  "withCause": 19,
+  "found": 15,
+  "newest": 5,
+  "without": 21,
+  "blamed": 0,
+  "newestBlamed": 2
+ },
+ "all": {
+  "runs": 120,
+  "pattern": 117,
+  "withCause": 57,
+  "found": 45,
+  "newest": 15,
+  "without": 63,
+  "blamed": 0,
+  "newestBlamed": 6
+ },
+ "orders": {
+  "n": 5,
+  "acted": 5
+ },
+ "lines": {
+  "kept": 624,
+  "takenOut": 14
+ }
+}
