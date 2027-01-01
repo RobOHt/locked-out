@@ -39,7 +39,7 @@ export function Log() {
   return (
     <section id="log">
       <h2>Who would you have locked out?</h2>
-      <p className="lead">Before you switch blocking on, replay a log you already have. Open a CSV export from Okta, Auth0, Entra ID, nginx or your own service. It is read in your browser and sent nowhere.</p>
+      <p className="lead">Before you switch blocking on, replay a log you already have. Open a CSV export from Okta, Auth0, Entra ID or your own service. It is read in your browser and sent nowhere.</p>
       <div className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) start({ name: f.name, blob: f }) }}>
         <button className="main" onClick={() => input.current!.click()}>Open a log</button>
         <button onClick={sample}>Use the sample</button>
@@ -57,6 +57,7 @@ export function Log() {
           {read.results.length > 0 && <div className="fields">{read.results.map((r) => <label key={r.value}>{r.value || 'empty'} ({n(r.count)}) <select value={r.meaning} onChange={(e) => { const m = e.target.value as Meaning; setMeanings((x) => ({ ...x, [r.value]: m })) }}><option>worked</option><option>denied</option><option>left out</option></select></label>)}</div>}
         </details>
       )}
+      {read && result && read.noAccount > 0.2 * result.worked && <p className="problem">{n(read.noAccount)} of the {n(result.worked)} sign-ins that worked name no account. Without accounts nobody can be familiar, and the three rules do the same. Choose the right column above.</p>}
       {result && counts && (
         <>
           <p><b>{file!.name}:</b> {n(result.attempts)} sign-ins at {n(result.addresses)} {result.addresses === 1 ? 'address' : 'addresses'}, {n(result.denied)} denied.{result.skipped > 0 && ` ${n(result.skipped)} rows could not be read and are left out.`}{!counts.rulings && ' No address reached 12 denials and half of its sign-ins in one window, so none of the rules would have acted. Try a longer window.'}</p>

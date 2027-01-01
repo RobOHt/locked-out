@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { check, holds, investigate, readTurn, type Ask, type Seen } from '../src/core/agent.ts'
-import { TOOLS, diagnose, isTool, propose, type ToolName } from '../src/core/evidence.ts'
+import { TOOLS, diagnose, isTool, propose, ruling, type ToolName } from '../src/core/evidence.ts'
 import { Gate, LIMITS, rule, tally, tooManyDenials } from '../src/core/gate.ts'
 import { play, playAnswer, readSpec, ruled } from '../src/core/incident.ts'
 import { BadLog, cells, meaningOf, readLog, replay, when } from '../src/core/log.ts'
@@ -47,14 +47,33 @@ describe('the diagnosis', () => {
     }
   })
   it('says that it does not know in the cases that look alike', () => {
-    for (const place of [0, 1, 2, 3]) {
-      const d = (s: Spec) => diagnose(ruled({ ...s, place }).case)
-      expect(d({ ...inside, devices: 0 }), 'an insider on the usual browser').toBe('unclear')
+    for (const place of [0, 1, 2, 3]) for (const guesses of [30, 40, 60, 120]) for (let seed = 1; seed <= 20; seed++) {
+      const c = ruled({ ...inside, devices: 0, guesses, place, seed }).case
+      if (ruling(c) !== 'allow') expect(['unclear', 'guessing'], `an insider on the usual browser, ${guesses} at ${place}, ${seed}`).toContain(diagnose(c))
     }
     const c = ruled(base).case, calm = c.events.filter((e) => e.t < 60), stuck = { ...calm.find((e) => e.ok && e.familiar)!, ok: false, reason: 'wrong password' }
     expect(diagnose({ ...c, events: [...calm, ...Array.from({ length: 60 }, (_, i) => ({ ...stuck, t: 60 + i }))] }), 'one stuck app').toBe('unclear')
     const moved = c.events.map((e) => (e.t < 60 ? e : { ...e, ok: false, familiar: false, account: `new ${e.account}`, reason: 'wrong password' }))
     expect(diagnose({ ...c, events: moved }), 'new account numbers for everybody').toBe('unclear')
+  })
+  it('never loosens what the rule is doing', () => {
+    const c = ruled(base).case, calm = c.events.filter((e) => e.t < 60), like = calm.find((e) => e.ok)!
+    for (const n of [3, 4, 6, 9]) {
+      const tries = Array.from({ length: 600 }, (_, i) => ({ ...like, t: 60 + i / 10, ok: false, familiar: false, account: `s${i % n}`, device: 'B999', reason: 'wrong password' }))
+      const now = { ...c, events: [...calm, ...tries] }
+      expect(ruling(now)).toBe('refuse strangers')
+      expect(propose(now)).toBe('refuse strangers')
+    }
+  })
+  it('is not fooled by a few familiar accounts next to a few that are hammered', () => {
+    const g = new Gate('evidence')
+    Object.assign(g.usual, { worked: 200, familiar: 140 })
+    let refused = 0
+    for (let i = 0; i < 3000; i++) {
+      if (!g.step({ t: i / 10, ok: false, familiar: false, account: `t${i % 10}` })) refused++
+      if (i % 100 === 0) for (let k = 0; k < 5; k++) g.step({ t: i / 10, ok: false, familiar: true, account: `f${k}` })
+    }
+    expect(refused).toBeGreaterThan(2000)
   })
   it('is not fooled by one familiar account that keeps failing', () => {
     const g = new Gate('evidence')
@@ -165,6 +184,12 @@ describe('a log of your own', () => {
     expect(one('date,type,ip,user_name,user_agent\n2026-12-30T08:15:00.000Z,s,1.1.1.1,ann,UA\n2026-12-30T08:15:01.000Z,fp,1.1.1.1,bob,UA\n2026-12-30T08:15:02.000Z,sapi,1.1.1.1,bob,UA')).toEqual([['1.1.1.1', 'ann', true, t], ['1.1.1.1', 'bob', false, t + 1]])
     expect(one('Date (UTC),User,Username,IP address,Status,Sign-in error code\n2026-12-30T08:15:00Z,Ann,ann@x.ca,1.1.1.1,Success,0\n2026-12-30T08:15:01Z,Bob,bob@x.ca,1.1.1.1,Failure,50126\n2026-12-30T08:15:02Z,Bob,bob@x.ca,1.1.1.1,Interrupted,50140')).toEqual([['1.1.1.1', 'ann@x.ca', true, t], ['1.1.1.1', 'bob@x.ca', false, t + 1]])
     expect(one('time_local;remote_addr;remote_user;status\n30/Dec/2026:09:15:00 +0100;1.1.1.1;ann;200\n[30/Dec/2026:08:15:01 +0000];1.1.1.1;-;401\n30/Dec/2026:08:15:02 +0000;1.1.1.1;ann;302')).toEqual([['1.1.1.1', 'ann', true, t], ['1.1.1.1', '', false, t + 1]])
+  })
+  it('leaves out what is no sign-in, and reads days first if they are', () => {
+    expect(readLog('eventType,published,actor.alternateId,client.ipAddress,outcome.result\nuser.session.start,2026-12-30T08:15:00Z,a,1.1.1.1,SUCCESS\ngroup.user_membership.add,2026-12-30T08:15:00Z,a,1.1.1.1,SUCCESS').rows).toHaveLength(1)
+    expect(readLog('TimeGenerated [UTC],UserPrincipalName,IPAddress,ResultType\n12/30/2026 8:15:00.000 AM,a,1.1.1.1,0\n12/30/2026 8:15:01.000 AM,a,1.1.1.1,50126\n12/30/2026 8:15:02.000 AM,a,1.1.1.1,50074').rows.map((r) => r.ok)).toEqual([true, false])
+    expect(readLog('time,user,ip,ok\n05/12/2026 08:00,a,1.1.1.1,true\n13/12/2026 08:00,a,1.1.1.1,true').rows.map((r) => new Date(r.t * 1000).getUTCMonth())).toEqual([11, 11])
+    expect(readLog('time,user,ip,ok\n2026-12-30 08:00,,1.1.1.1,true').read.noAccount).toBe(1)
   })
   it('knows that an error code of 0 is a success, and a plain 0 is not', () => {
     expect(meaningOf('0', 'Sign-in error code')).toBe('worked')

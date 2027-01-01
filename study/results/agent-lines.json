@@ -1,123 +1,123 @@
 {
- "lines": 193,
+ "lines": 190,
  "wrong": 23,
  "planted": 9,
  "found": 9,
  "which": [
   {
-   "id": "s30",
-   "why": "Version 5.2.0 fails at 86% of denials everywhere, so it is what that version got.",
-   "wrong": "86% is the share of 5.2.0 attempts denied, not a share of denials"
-  },
-  {
    "id": "s03",
    "why": "Most denials are on browsers never seen here, which looks like guessing rather than a password rule.",
-   "wrong": "Only B954 and B107 show as new (29 of 76 denials); the 33 other browsers had earlier attempts"
-  },
-  {
-   "id": "s17",
-   "why": "64 denied attempts hit 64 different accounts, 63 of them strangers, so this is password guessing, not an outage.",
-   "wrong": "The row gives 64 different accounts, not the number of denied attempts."
-  },
-  {
-   "id": "s16",
-   "why": "Most denials sit on browsers never seen here before, which looks like guessing rather than a broken change.",
-   "wrong": "Rows don't show most denials were on never-seen browsers: only the minute before is given, and the 22 others had 6 attempts then"
-  },
-  {
-   "id": "s20",
-   "why": "5.2.0 has 5 familiar accounts denied here while 5.2.0 is calm at other addresses.",
-   "wrong": "Rows show nothing about 5.2.0 at other addresses"
-  },
-  {
-   "id": "s18",
-   "why": "Strangers on new browsers and nonexistent accounts all failed, while familiar groups mostly worked.",
-   "wrong": "No familiar groups in the cited rows, so 'familiar groups mostly worked' is not shown."
-  },
-  {
-   "id": "s12",
-   "why": "Most denials are connection resets by the proxy, a network-path failure, not wrong passwords.",
-   "wrong": "The single row gives no total of denials, so 'most' is not shown."
-  },
-  {
-   "id": "s36",
-   "why": "All 23 denials are 'consent missing', which the terms change would cause.",
-   "wrong": "The single row shows 23 'consent missing' denials, not that these are all the denials."
-  },
-  {
-   "id": "s21",
-   "why": "Every denial says 'no such account' for familiar accounts, which fits a broken account lookup.",
-   "wrong": "The single row gives no total of denials, so 'every denial' is not shown."
-  },
-  {
-   "id": "s34",
-   "why": "The denials sit on new browsers that never work here, on no familiar accounts.",
-   "wrong": "The row shows 58 denials on such browsers but no total, so it does not show that the denials as a whole sit there."
-  },
-  {
-   "id": "s37",
-   "why": "Almost all denied accounts are strangers, and no outage would bring strangers alongside familiar accounts.",
-   "wrong": "The expected 0 strangers applies to this minute's very few familiar accounts; it does not show that no outage brings strangers alongside familiar ones."
-  },
-  {
-   "id": "s09",
-   "why": "15 denials cite session store unavailable, 93% on familiar accounts, matching the session store move.",
-   "wrong": "93% is the share of the 14 accounts that are familiar, not of the 15 denials"
-  },
-  {
-   "id": "s03",
-   "why": "Familiar accounts are 14% of denials versus 69% usual, and 26 familiar tries were denied.",
-   "wrong": "14% is the share of denied accounts that are familiar, not of denials"
+   "wrong": "Rows show only 29 of 76 denials on browsers absent before (B954, B107); 'most' is not shown."
   },
   {
    "id": "s39",
    "why": "Familiar accounts on browsers used here had 26 tries and no denials; denials were only on never-working browsers.",
-   "wrong": "rows do not show that all denials were on never-working browsers"
+   "wrong": "Rows do not show that all denials were on never-working browsers; no total of denials is given."
   },
   {
    "id": "s28",
    "why": "All 151 denied accounts are strangers, none familiar, and no familiar accounts were expected in an outage.",
-   "wrong": "the 0 expected in an outage refers to strangers, not familiar accounts"
+   "wrong": "The 0 expected in an outage is strangers, not familiar accounts."
   },
   {
-   "id": "s12",
-   "why": "Version 5.2.0 carries nearly all denials, which could suggest a bad release instead.",
-   "wrong": "Only the 5.2.0 row is shown, with no total, so 'nearly all denials' is not shown."
+   "id": "s23",
+   "why": "Three browsers never seen before had no working sign-ins at all, which looks like new clients failing.",
+   "wrong": "Rows only show no attempts in the minute before, not that the browsers were never seen before."
   },
   {
    "id": "s29",
    "why": "Version 5.2.0 carries 90 of 99 denials and 64 familiar accounts.",
-   "wrong": "99 is attempts now, not denials; it is 90 denied of 99 attempts."
+   "wrong": "99 is attempts, not denials; 5.2.0 had 90 denied out of 99 attempts"
   },
   {
    "id": "s30",
    "why": "20 of 23 denied accounts are familiar and on browsers used here, so real people broke.",
-   "wrong": "rows don't show the 20 familiar accounts are on browsers used here; 23 denied there counts tries, not accounts"
+   "wrong": "The 20 familiar accounts are not shown to be on browsers used here; that row counts tries (23 denied of 25), not accounts."
   },
   {
    "id": "s16",
    "why": "Familiar accounts were denied far above the usual share, and strangers far above what an outage would bring.",
-   "wrong": "familiar share is 32%, far below the usual 69%, not above"
-  },
-  {
-   "id": "s09",
-   "why": "47 strangers on new browsers that never work point to guessing alongside the outage.",
-   "wrong": "47 is all strangers; new never-working browsers account for 45 denials, not 47 strangers"
+   "wrong": "Familiar share is 32%, below the usual 69%, not far above it."
   },
   {
    "id": "s25",
    "why": "16 familiar accounts denied for captcha not completed, which is a real break for people here.",
-   "wrong": "16 is the number of denials; the accounts number 11"
+   "wrong": "16 is the number of denials; they came from 11 accounts, not 16."
   },
   {
-   "id": "s05",
-   "why": "Nearly all denials are wrong passwords on familiar accounts, which fits guessing.",
-   "wrong": "row does not show that wrong passwords are nearly all denials; 98% is the familiar share"
+   "id": "s22",
+   "why": "Denied accounts are mostly familiar ones on browsers used here, so real people were locked out.",
+   "wrong": "Rows do not show that most denied accounts were on browsers used here; the 28 denied are tries, not accounts."
+  },
+  {
+   "id": "s15",
+   "why": "15 denials were invalid client, 93% on familiar accounts, matching a rotated client secret.",
+   "wrong": "93% is the share of the 14 accounts that are familiar, not of the 15 denials."
   },
   {
    "id": "s20",
    "why": "Familiar accounts are 12% of denials against a usual 69%, so real people were locked out too.",
-   "wrong": "12% is the familiar share of denied accounts, not of denials"
+   "wrong": "12% is the familiar share of denied accounts, not of denials."
+  },
+  {
+   "id": "s30",
+   "why": "Version 5.2.0 fails at 86% of denials everywhere, so it is what that version got.",
+   "wrong": "86% is the share of 5.2.0 attempts denied, not a share of denials."
+  },
+  {
+   "id": "s17",
+   "why": "64 denied attempts hit 64 different accounts, 63 of them strangers, so this is password guessing, not an outage.",
+   "wrong": "Rows give 64 different accounts, not the number of denied attempts"
+  },
+  {
+   "id": "s03",
+   "why": "Familiar accounts are 14% of denials versus 69% usual, and 26 familiar tries were denied.",
+   "wrong": "14% is the familiar share of denied accounts, not of denials"
+  },
+  {
+   "id": "s11",
+   "why": "Every denial was for no such account, and none of them were familiar.",
+   "wrong": "cited row gives 33 denials for this reason but does not show they were every denial"
+  },
+  {
+   "id": "s16",
+   "why": "Most denials sit on browsers never seen here before, which looks like guessing rather than a broken change.",
+   "wrong": "Never-seen browser B409 has only 21 of 55 denials; the other 22 browsers had 6 attempts in the minute before, and the rows don't show they were new"
+  },
+  {
+   "id": "s20",
+   "why": "5.2.0 has 5 familiar accounts denied here while 5.2.0 is calm at other addresses.",
+   "wrong": "The cited row shows nothing about 5.2.0 at other addresses"
+  },
+  {
+   "id": "s23",
+   "why": "Familiar accounts are 73% of denials against a usual 53%, and strangers are fewer than an outage would bring.",
+   "wrong": "73% is the familiar share of denied accounts, not of denials"
+  },
+  {
+   "id": "s18",
+   "why": "Strangers on new browsers and nonexistent accounts all failed, while familiar groups mostly worked.",
+   "wrong": "No familiar groups appear in the rows, so 'familiar groups mostly worked' is not shown."
+  },
+  {
+   "id": "s05",
+   "why": "Browsers that worked before still work, so the service is not broken for people here.",
+   "wrong": "The table doesn't show which browsers worked before. B795, with most of the attempts now, had none in the minute before."
+  },
+  {
+   "id": "s09",
+   "why": "47 strangers on new browsers that never work point to guessing alongside the outage.",
+   "wrong": "47 is the number of stranger accounts. Only 45 denials were on new browsers that never work, so 47 strangers there is not shown."
+  },
+  {
+   "id": "s06",
+   "why": "14 upstream timeouts, 93% on familiar accounts, suggest something of ours also broke.",
+   "wrong": "93% is the familiar share of the 13 accounts, not of the 14 timeouts"
+  },
+  {
+   "id": "s05",
+   "why": "Nearly all denials are wrong passwords on familiar accounts, which fits guessing.",
+   "wrong": "98% is the familiar share of accounts, not of denials; the row also doesn't show that nearly all denials are wrong passwords"
   }
  ]
 }

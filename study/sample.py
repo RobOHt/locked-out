@@ -1,7 +1,14 @@
 # A small log for the page: two weeks at 60 shared addresses from the test months. All names are replaced by numbers.
-import numpy as np, csv, datetime
-D='../nox-data/bin/'
-ip,t,u,d=(np.fromfile(D+x+'.bin',np.uint32) for x in('ip','t','u','d'));f=np.fromfile(D+'f.bin',np.uint8)
+import sys, csv, datetime, numpy as np
+D = sys.argv[1] + '/'  # the folder that prepare.py wrote
+read = lambda n, kind=np.uint32: np.fromfile(D + n + '.bin', kind)
+ip, t, u, d, f = read('ip'), read('t'), read('u'), read('d'), read('f', np.uint8)
+N = len(t); worked = np.nonzero(f & 1)[0]
+def first(name):  # the row in which a pair of account and address, or account and browser, first worked
+    k = read(name); rows = np.full(k.max() + 1, N, np.int64); v, i = np.unique(k[worked], return_index=True); rows[v] = worked[i]
+    return rows[k]
+fam = np.minimum(first('pa'), first('pb')) < np.arange(N)
+order = np.argsort(ip, kind='stable'); ip, t, u, d, f, fam = (x[order] for x in (ip, t, u, d, f, fam))
 a=1606780800; b=a+14*86400
 m=(t>=a)&(t<b); idx=np.nonzero(m)[0]
 W=21600

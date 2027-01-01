@@ -50,12 +50,14 @@ function traffic(policy: Policy) {
   return { ...s, addresses: hit.size }
 }
 
-// A broken release is made at every address, and for every day, where enough people sign in and it mostly works.
+// A broken release is made at every address, at most once in four windows and once a day, where enough people sign in.
+// Until the second review only those were used where at least 70 percent of the attempts worked. `quiet` marks them.
 const rows = new Map<number, number[]>()
 const many = new Uint32Array(addresses)
 for (let i = first; i < last; i++) many[ip[i]!]!++
 for (let i = first; i < last; i++) if (many[ip[i]!]! >= 15 && !(f[i]! & ATTACK)) { const l = rows.get(ip[i]!); if (l) l.push(i); else rows.set(ip[i]!, [i]) }
 const releases: number[][] = []
+const quiet: boolean[] = []
 const places = new Set<number>()
 for (const [a, l] of rows) {
   let free = 0
@@ -64,10 +66,11 @@ for (const [a, l] of rows) {
     if (t[i]! < free || !(f[i]! & OK) || t[i]! >= end - 5 * W) continue
     const people = new Set<number>(); let ok = 0, all = 0, j = k
     for (; j < l.length && t[l[j]!]! < t[i]! + W; j++) { all++; if (f[l[j]!]! & OK) { ok++; people.add(u[l[j]!]!) } }
-    if (ok < 15 || people.size < 10 || ok < 0.7 * all) continue
+    if (ok < 15 || people.size < 10) continue
+    quiet.push(ok >= 0.7 * all)
     while (j < l.length && t[l[j]!]! < t[i]! + 4 * W) j++
     releases.push(l.slice(k, j)); places.add(a)
-    free = t[i]! + 24 * 3600
+    free = t[i]! + Math.max(24 * 3600, 4 * W)
   }
 }
 // When a pair of account and address, or account and browser, first worked.
@@ -82,12 +85,12 @@ const usualAt = (a: number, row: number) => { // what was usual at the address w
 }
 for (const a of places) before.set(a, rows.get(a)!.filter((i) => f[i]! & OK).map((i) => [i, Number(firstA[pa[i]!]! < i || firstB[pb[i]!]! < i)]))
 
-function breakReleases(guesses: number, draw: number) {
+function breakReleases(guesses: number, draw: number, only = releases) {
   let seed = draw
   const random = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296 }
   const out = policies.map(() => ({ shutOut: 0, guessesRefused: 0, acted: 0, asked: 0 }))
   let working = 0, tries = 0
-  for (const r of releases) {
+  for (const r of only) {
     const i0 = r[0]!, a = ip[i0]!, from = t[i0]!, broken = [0.7, 0.85, 1][Math.floor(random() * 3)]!, luck = new Map<number, boolean>()
     const events: { t: number; ok: boolean; i: number }[] = []
     for (const i of r) {
@@ -116,14 +119,14 @@ function breakReleases(guesses: number, draw: number) {
   }
   return { working, tries, out }
 }
-function draws(guesses: number) {
-  const all = Array.from({ length: 21 }, (_, n) => breakReleases(guesses, (part === 'tune' ? 1000 : 2000) + n))
+function draws(guesses: number, only = releases) {
+  const all = Array.from({ length: 21 }, (_, n) => breakReleases(guesses, (part === 'tune' ? 1000 : 2000) + n, only))
   return {
-    n: releases.length, addresses: places.size, draws: all.length, working: range(all.map((x) => x.working)).median, guesses: all[0]!.tries,
+    n: only.length, addresses: new Set(only.map((r) => ip[r[0]!])).size, draws: all.length, working: range(all.map((x) => x.working)).median, guesses: all[0]!.tries,
     ...Object.fromEntries(policies.map((p, k) => [p, { shutOut: range(all.map((x) => x.out[k]!.shutOut)), guessesRefused: range(all.map((x) => x.out[k]!.guessesRefused)).median, acted: range(all.map((x) => x.out[k]!.acted)).median, asked: range(all.map((x) => x.out[k]!.asked)).median }])),
   }
 }
-const result = { part, window: W, attempts: last - first, traffic: Object.fromEntries(policies.map((p) => [p, traffic(p)])), release: draws(0), releaseAndRun: draws(1), releaseAndBigRun: draws(4) }
+const result = { part, window: W, attempts: last - first, traffic: Object.fromEntries(policies.map((p) => [p, traffic(p)])), release: draws(0), releaseWhereQuiet: draws(0, releases.filter((_, i) => quiet[i])), releaseAndRun: draws(1), releaseAndBigRun: draws(4) }
 void d
 console.log(JSON.stringify(result, null, 1))
 if (process.env.SAVE) writeFileSync(process.env.SAVE, JSON.stringify(result, null, 1) + '\n')

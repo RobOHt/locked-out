@@ -84,8 +84,10 @@ export function check(a: Answer, seen: Seen[], c: Case): Checked {
   const good = { ...a, for: keep(a.for), against: keep(a.against) }
   const action = propose(c)
   const read = seen.some((s) => s.tool === 'changes')
+  // What the sums cannot tell apart is said by code, whatever the model thinks of.
+  const inside = diagnose(c) === 'change' ? ['Whether somebody inside is trying the accounts of colleagues. That can look the same.'] : []
   return {
-    ...good, entries: read ? a.entries.filter((e) => e.row >= 1 && e.row <= c.changes.length) : [], cause: read && a.cause >= 1 && a.cause <= c.changes.length ? a.cause : 0,
+    ...good, missing: [...inside, ...good.missing], entries: read ? a.entries.filter((e) => e.row >= 1 && e.row <= c.changes.length) : [], cause: read && a.cause >= 1 && a.cause <= c.changes.length ? a.cause : 0,
     dropped: a.for.length + a.against.length - good.for.length - good.against.length,
     verdict: diagnose(c), action, needs: ACTIONS[action].needs,
   }

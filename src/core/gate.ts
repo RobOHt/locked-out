@@ -38,6 +38,7 @@ export type Policy = 'counts' | 'strangers' | 'evidence'
 export interface Tally {
   attempts: number
   denied: number
+  familiarDenied: number
   accounts: number
   familiarAccounts: number
 }
@@ -57,13 +58,16 @@ export function rule(policy: Policy, w: Tally, l: Limits, usual: Usual, less = H
   if (!tooManyDenials(w, l)) return 'allow'
   if (policy === 'counts') return 'block source'
   if (policy === 'strangers') return 'refuse strangers'
-  return w.familiarAccounts < less * expected(usual) * w.accounts ? 'refuse strangers' : 'ask a person'
+  const usually = expected(usual)
+  // By accounts, so that one account cannot speak for many. By attempts, so that a few accounts cannot be tried without end.
+  const strangers = w.familiarAccounts < less * usually * w.accounts || w.familiarDenied < QUARTER * usually * w.denied
+  return strangers ? 'refuse strangers' : 'ask a person'
 }
 
 export function tally(events: Attempt[]): Tally {
   const denied = events.filter((e) => !e.ok)
   const once = (l: Attempt[]) => new Set(l.map((e, i) => e.account ?? `unknown ${i}`)).size
-  return { attempts: events.length, denied: denied.length, accounts: once(denied), familiarAccounts: once(denied.filter((e) => e.familiar)) }
+  return { attempts: events.length, denied: denied.length, familiarDenied: denied.filter((e) => e.familiar).length, accounts: once(denied), familiarAccounts: once(denied.filter((e) => e.familiar)) }
 }
 
 /** Would this attempt get through while the ruling is in force? */
@@ -74,7 +78,7 @@ export const passes = (ruling: Ruling, a: Pick<Attempt, 'familiar'>) =>
 export class Gate {
   private recent: Attempt[] = []
   private from = 0
-  private w: Tally = { attempts: 0, denied: 0, accounts: 0, familiarAccounts: 0 }
+  private w: Tally = { attempts: 0, denied: 0, familiarDenied: 0, accounts: 0, familiarAccounts: 0 }
   private times = new Map<number | string, number>()
   readonly usual: Usual = { worked: 0, familiar: 0 }
   readonly policy: Policy
@@ -93,6 +97,7 @@ export class Gate {
     this.w.attempts += by
     if (a.ok) return
     this.w.denied += by
+    if (a.familiar) this.w.familiarDenied += by
     if (a.account !== undefined) {
       const key = a.familiar ? a.account : `new ${a.account}`
       const n = (this.times.get(key) ?? 0) + by

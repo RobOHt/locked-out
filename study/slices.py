@@ -1,9 +1,15 @@
 # Cuts the few real slices the page uses out of the dataset. Accounts and devices are only numbered, no value from the file is kept.
-import json, numpy as np
-D='../nox-data/bin/'
-ip,t,u,d=(np.fromfile(D+x+'.bin',np.uint32) for x in('ip','t','u','d'));f=np.fromfile(D+'f.bin',np.uint8)
+import json, sys, numpy as np
+D = sys.argv[1] + '/'  # the folder that prepare.py wrote
+read = lambda n, kind=np.uint32: np.fromfile(D + n + '.bin', kind)
+ip, t, u, d, f = read('ip'), read('t'), read('u'), read('d'), read('f', np.uint8)
+N = len(t); worked = np.nonzero(f & 1)[0]
+def first(name):  # the row in which a pair of account and address, or account and browser, first worked
+    k = read(name); rows = np.full(k.max() + 1, N, np.int64); v, i = np.unique(k[worked], return_index=True); rows[v] = worked[i]
+    return rows[k]
+fam = np.minimum(first('pa'), first('pb')) < np.arange(N)
+order = np.argsort(ip, kind='stable'); ip, t, u, d, f, fam = (x[order] for x in (ip, t, u, d, f, fam))
 W=21600
-fam=((f>>4)&3)>0
 key=ip.astype(np.uint64)*10**6+(t//W)
 _,s,n=np.unique(key,return_index=True,return_counts=True)
 add=lambda x:np.add.reduceat(x.astype(np.int64),s)

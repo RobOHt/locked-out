@@ -26,10 +26,10 @@ export type Meaning = 'worked' | 'denied' | 'left out'
 
 // Column names as they come out of Okta, Auth0, Entra ID, nginx and home made exports. The first one that is there wins.
 const NAMES: Record<Field, string[]> = {
-  time: ['time', 'timestamp', 'datetime', 'date', 'dateutc', 'logintimestamp', 'eventtime', 'eventtimestamp', 'createddatetime', 'createdat', 'published', 'timelocal', 'ts', 'at'],
+  time: ['time', 'timestamp', 'datetime', 'date', 'dateutc', 'logintimestamp', 'eventtime', 'eventtimestamp', 'timegenerated', 'createddatetime', 'createdat', 'published', 'timelocal', 'ts', 'at'],
   address: ['ip', 'ipaddress', 'address', 'clientip', 'clientipaddress', 'sourceip', 'srcip', 'remoteaddr', 'source'],
   account: ['account', 'accountid', 'userprincipalname', 'username', 'userid', 'email', 'actoralternateid', 'actorid', 'remoteuser', 'user', 'subject', 'principal'],
-  result: ['result', 'ok', 'success', 'successful', 'loginsuccessful', 'outcomeresult', 'outcome', 'status', 'statuscode', 'errorcode', 'signinerrorcode', 'statuserrorcode', 'type'],
+  result: ['result', 'ok', 'success', 'successful', 'loginsuccessful', 'outcomeresult', 'outcome', 'status', 'statuscode', 'errorcode', 'signinerrorcode', 'statuserrorcode', 'resulttype', 'type'],
   device: ['browser', 'useragent', 'useragentstring', 'httpuseragent', 'clientuseragentrawuseragent', 'device', 'deviceid', 'client'],
 }
 
@@ -40,8 +40,9 @@ export function findColumns(head: string[]): Columns {
 
 /** What a value probably means. 3xx is left out, because many sign-in forms answer with a redirect either way. */
 export function meaningOf(value: string, column: string): Meaning {
-  const v = value.toLowerCase(), error = /error/i.test(column)
-  if (error && /^\d+$/.test(v)) return Number(v) === 0 ? 'worked' : 'denied'
+  const v = value.toLowerCase(), error = /error|resulttype/i.test(column)
+  // Entra ID also logs the steps in between, such as a prompt for the second factor.
+  if (error && /^\d+$/.test(v)) return Number(v) === 0 ? 'worked' : /^(50072|50074|50076|50079|50097|50125|50140|50203|65001)$/.test(v) ? 'left out' : 'denied'
   if (/^type$/i.test(column) && /^(s|f|fp|fu|fcoa|fepft)$/.test(v)) return v === 's' ? 'worked' : 'denied'
   if (/^(true|1|ok|yes|success|successful|succeeded|allow|allowed|pass|passed|2\d\d)$/.test(v)) return 'worked'
   if (/^(false|0|no|fail|failed|failure|deny|denied|error|invalid|4\d\d|5\d\d)$/.test(v)) return 'denied'
@@ -61,7 +62,10 @@ export function when(s: string): number {
   return Date.parse(zone ? s : `${s} UTC`) / 1000
 }
 
-export interface Read { head: string[]; columns: Columns; results: { value: string; count: number; meaning: Meaning }[] }
+/** Okta puts every event in one log. Only the sign-ins count. */
+const SIGN_IN = /^user\.(session\.start|authentication\.(auth_via|verify))/
+
+export interface Read { head: string[]; noAccount: number; columns: Columns; results: { value: string; count: number; meaning: Meaning }[] }
 
 export function readLog(text: string, chosen: Partial<Columns> = {}, meanings: Record<string, Meaning> = {}): { rows: LogRow[]; skipped: number; read: Read; problem?: string } {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim())
@@ -70,7 +74,13 @@ export function readLog(text: string, chosen: Partial<Columns> = {}, meanings: R
   const head = cells(lines[0]!, mark)
   const columns = { ...findColumns(head), ...chosen }
   const counts = new Map<string, number>()
-  const read = (): Read => ({ head, columns, results: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, count]) => ({ value, count, meaning: meanings[value] ?? meaningOf(value, head[columns.result] ?? '') })) })
+  const event = head.findIndex((h) => /^event\W?type$/i.test(h))
+  const okta = event >= 0 && lines.slice(1, 200).some((l) => SIGN_IN.test(cells(l, mark)[event] ?? ''))
+  // 13/12/2026 somewhere in the file means that the day comes first everywhere.
+  const first = (l: string) => /^(\d\d?)\/(\d\d?)\/(\d{4})(.*)$/.exec(cells(l, mark)[columns.time] ?? '')
+  const dayFirst = columns.time >= 0 && lines.slice(1).some((l) => Number(first(l)?.[1] ?? 0) > 12)
+  let noAccount = 0
+  const read = (): Read => ({ head, noAccount, columns, results: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, count]) => ({ value, count, meaning: meanings[value] ?? meaningOf(value, head[columns.result] ?? '') })) })
   const missing = (['time', 'address', 'account', 'result'] as const).filter((k) => columns[k] < 0)
   if (missing.length) return { rows: [], skipped: 0, read: read(), problem: `I could not find a column for ${missing.join(', ')}. Choose it below.` }
   const means = new Map<string, Meaning>()
@@ -78,12 +88,16 @@ export function readLog(text: string, chosen: Partial<Columns> = {}, meanings: R
   let skipped = 0
   for (const line of lines.slice(1)) {
     const c = cells(line, mark), value = c[columns.result] ?? ''
+    if (okta && !SIGN_IN.test(c[event] ?? '')) { skipped++; continue }
     counts.set(value, (counts.get(value) ?? 0) + 1)
     let m = means.get(value)
     if (!m) means.set(value, (m = meanings[value] ?? meaningOf(value, head[columns.result]!)))
-    const t = when(c[columns.time] ?? ''), address = c[columns.address] ?? ''
+    const d = dayFirst ? first(line) : null
+    const t = when(d ? `${d[2]}/${d[1]}/${d[3]}${d[4]}` : (c[columns.time] ?? '')), address = c[columns.address] ?? ''
     if (!Number.isFinite(t) || !address || m === 'left out') { skipped++; continue }
-    rows.push({ t, address, account: (c[columns.account] ?? '').replace(/^-$/, ''), device: columns.device < 0 ? '' : (c[columns.device] ?? ''), ok: m === 'worked' })
+    const account = (c[columns.account] ?? '').replace(/^-$/, '')
+    if (!account && m === 'worked') noAccount++
+    rows.push({ t, address, account, device: columns.device < 0 ? '' : (c[columns.device] ?? ''), ok: m === 'worked' })
   }
   return { rows: rows.sort((a, b) => a.t - b.t), skipped, read: read(), ...(rows.length ? {} : { problem: 'No row could be read. Check below which column is which, and what the results mean.' }) }
 }

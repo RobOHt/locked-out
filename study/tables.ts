@@ -15,6 +15,7 @@ const main = [
   row([`Marked account takeovers refused, of ${n(m.traffic.counts.takeovers)}`, ...P.map((p) => m.traffic[p].takeoversRefused)]),
   row(['Questions to a person', ...P.map((p) => m.traffic[p].asked)]),
   row([`**${n(m.release.n)} broken releases** at ${m.release.addresses} addresses: working sign-ins turned away`, ...P.map((p) => mid(m.release, p))]),
+  row([`Only the ${n(m.releaseWhereQuiet.n)} where at least 70% had worked before`, ...P.map((p) => mid(m.releaseWhereQuiet, p))]),
   row(['**With one guess for every real attempt**: turned away', ...P.map((p) => mid(m.releaseAndRun, p))]),
   row([`guesses refused, of ${n(m.releaseAndRun.guesses)}`, ...P.map((p) => m.releaseAndRun[p].guessesRefused)]),
   row(['**With four guesses for every real attempt**: turned away', ...P.map((p) => mid(m.releaseAndBigRun, p))]),

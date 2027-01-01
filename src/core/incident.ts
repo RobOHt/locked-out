@@ -1,21 +1,16 @@
 // From a short description to a case: build the events, let the rules run over them, and cut out what the agent may see.
-import { Gate, LIMITS, rule, tally, type Policy, type Ruling } from './gate.ts'
-import { newBrowsers, type Action, type Case } from './evidence.ts'
-import { ALARM, APP, build, places, type Event, type Spec } from './scene.ts'
+import { Gate, type Policy, type Ruling } from './gate.ts'
+import { newBrowsers, ruling, seenByGate, type Action, type Case } from './evidence.ts'
+import { ALARM, APP, build, places, type Spec } from './scene.ts'
 
 export const caseOf = (spec: Spec): Case => {
   const { events, usual } = build(spec)
   return { events: events.filter((e) => e.t < 2 * ALARM), usual, changes: spec.changes, elsewhere: spec.elsewhere, from: ALARM, to: 2 * ALARM }
 }
 
-/** The gate knows an account only if it exists. */
-const seenByGate = (e: Event) => ({ t: e.t, ok: e.ok, familiar: e.familiar, ...(e.reason === 'no such account' ? {} : { account: e.account }) })
-
-/** What the evidence rule says about the whole minute. */
 export function ruled(spec: Spec): { case: Case; ruling: Ruling } {
   const c = caseOf(spec)
-  const now = c.events.filter((e) => e.t >= c.from)
-  return { case: c, ruling: rule('evidence', tally(now.map(seenByGate)), LIMITS, c.usual) }
+  return { case: c, ruling: ruling(c) }
 }
 
 /** Runs one rule over the incident and says what it did to every attempt. */

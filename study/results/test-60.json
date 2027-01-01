@@ -80,6 +80,43 @@
    "asked": 0
   }
  },
+ "releaseWhereQuiet": {
+  "n": 0,
+  "addresses": 0,
+  "draws": 21,
+  "working": 0,
+  "guesses": 0,
+  "counts": {
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
+  },
+  "strangers": {
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
+  },
+  "evidence": {
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
+  }
+ },
  "releaseAndRun": {
   "n": 0,
   "addresses": 0,

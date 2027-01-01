@@ -1,5 +1,5 @@
 // What the agent may look up. Each tool only reads, and only what the service itself logged up to that moment.
-import { expected, type Usual } from './gate.ts'
+import { LIMITS, expected, rule, tally, type Ruling, type Usual } from './gate.ts'
 import type { Event, Spec } from './scene.ts'
 
 export interface Table {
@@ -25,7 +25,7 @@ const accounts = (l: Event[]) => new Set(l.map((e, i) => (ghost(e) ? `none ${i}`
 /** The sums behind the tables. In an outage strangers fail next to familiar people, in the proportion that is usual here. */
 export function sums(c: Case) {
   const now = c.events.filter((e) => e.t >= c.from && e.t < c.to), before = c.events.filter((e) => e.t < c.from)
-  const here = new Set(before.map((e) => e.device)), alive = new Set(now.filter((e) => e.ok).map((e) => e.device))
+  const here = new Set(before.filter((e) => e.ok).map((e) => e.device)), alive = new Set(now.filter((e) => e.ok).map((e) => e.device))
   const denied = now.filter((e) => !e.ok), familiar = denied.filter((e) => e.familiar), strangers = denied.filter((e) => !e.familiar)
   const usual = now.filter((e) => e.familiar && (here.has(e.device) || alive.has(e.device)))
   const dead = denied.filter((e) => !here.has(e.device) && !alive.has(e.device))
@@ -36,6 +36,7 @@ export function sums(c: Case) {
     usualTries: usual.length, usualDenied: usual.filter((e) => !e.ok).length,
     deadTries: dead.length, deadFamiliar: accounts(dead.filter((e) => e.familiar)),
     familiarBefore: before.filter((e) => e.familiar).length, familiarNow: now.filter((e) => e.familiar).length, workedNow: now.filter((e) => e.ok).length,
+    familiarWorkedBefore: before.filter((e) => e.ok && e.familiar).length, familiarWorkedNow: now.filter((e) => e.ok && e.familiar).length,
   }
 }
 
@@ -54,15 +55,17 @@ export function diagnose(c: Case): Verdict {
   const guessed = strangers || s.deadFamiliar >= 10
   // Familiar accounts that fail, and nobody wrote down why: an outage and a colleague's stolen laptop look the same.
   if (!strangers && !c.changes.length && !c.elsewhere.length) return 'unclear'
-  // Familiar accounts are tried far more often than a minute ago, on the browsers people use here.
-  // That is somebody inside who tries colleagues, or people who retry a lot in an outage.
+  // As many familiar people get in as a minute ago, and the denials come on top, on the browsers people use here.
+  // That can be somebody inside who tries colleagues, or a change that only some people got.
+  if (broken && !guessed && s.familiarWorkedNow >= 0.7 * s.familiarWorkedBefore) return 'unclear'
+  // The same with far more tries than a minute ago: somebody inside, or people who retry a lot in an outage.
   if (broken && !guessed && s.familiarNow >= 2.5 * Math.max(5, s.familiarBefore)) return 'unclear'
   return broken && guessed ? 'both' : broken ? 'change' : guessed ? 'guessing' : 'unclear'
 }
 
 /** Browsers that were not here before the alarm and on which nothing ever worked. */
 export const newBrowsers = (c: Case) => {
-  const here = new Set(c.events.filter((e) => e.t < c.from || e.ok).map((e) => e.device))
+  const here = new Set(c.events.filter((e) => e.ok).map((e) => e.device))
   return [...new Set(c.events.filter((e) => !here.has(e.device)).map((e) => e.device))]
 }
 
@@ -74,9 +77,16 @@ export const ACTIONS = {
 } as const
 export type Action = keyof typeof ACTIONS
 
+/** What the gate knows of an attempt. It knows an account only if it exists. */
+export const seenByGate = (e: Event) => ({ t: e.t, ok: e.ok, familiar: e.familiar, ...(ghost(e) ? {} : { account: e.account }) })
+/** What the evidence rule says about the whole minute. */
+export const ruling = (c: Case): Ruling => rule('evidence', tally(c.events.filter((e) => e.t >= c.from && e.t < c.to).map(seenByGate)), LIMITS, c.usual)
+
+/** The next step never loosens what the rule is already doing. Only a person can do that. */
 export function propose(c: Case): Action {
   const v = diagnose(c)
-  return v === 'change' || v === 'unclear' ? 'hold' : tooManyStrangers(sums(c)) ? 'refuse strangers' : 'refuse new browsers'
+  if (v === 'change' || v === 'unclear') return ruling(c) === 'refuse strangers' ? 'refuse strangers' : 'hold'
+  return tooManyStrangers(sums(c)) || ruling(c) === 'refuse strangers' ? 'refuse strangers' : 'refuse new browsers'
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : 'none')

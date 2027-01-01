@@ -2722,26 +2722,187 @@
    "changes",
    "by_app_version",
    "other_addresses",
-   "by_reason",
    "by_browser",
+   "by_reason",
    "minute_before"
   ],
-  "seconds": 8.9,
+  "seconds": 4.4,
   "failures": 0,
   "answer": {
    "cause": 2,
    "entries": [
     {
      "row": 1,
-     "could": "Pricing page text cannot reach sign-in, so it cannot explain the denials."
+     "could": "No: a pricing page banner cannot reach sign-in."
     },
     {
      "row": 2,
-     "could": "Proxy TLS inspection on the sign-in host can break sign-in for everyone here."
+     "could": "Yes: TLS inspection on the sign-in host can break sign-in for everyone here."
     },
     {
      "row": 3,
-     "could": "Floor 3 network switches could cut the path to sign-in for this site."
+     "could": "No: floor 3 network switches do not touch the sign-in path."
+    }
+   ],
+   "for": [
+    {
+     "table": "other_addresses",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Both app versions are calm elsewhere, so the fault is local to this address, not a release."
+    },
+    {
+     "table": "who_was_denied",
+     "rows": [
+      3,
+      6
+     ],
+     "why": "Mostly familiar accounts on browsers used here were denied, which fits a broken path rather than guessing."
+    },
+    {
+     "table": "minute_before",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Denials jumped from 4 to 30 with similar attempts, so something changed rather than traffic."
+    }
+   ],
+   "against": [],
+   "missing": [
+    "Whether the proxy change was actually applied to the sign-in host at this site, and whether other sites behind the same proxy see resets."
+   ],
+   "check": "Ask the network team whether the TLS inspection rule on the sign-in host was applied at this site and roll it back to test.",
+   "dropped": 1,
+   "verdict": "change",
+   "action": "hold",
+   "needs": "nobody"
+  }
+ },
+ {
+  "id": "s12",
+  "truth": "change",
+  "cause": 2,
+  "newest": 1,
+  "sums": "change",
+  "read": [
+   "who_was_denied",
+   "groups",
+   "preview",
+   "changes",
+   "by_app_version",
+   "other_addresses",
+   "by_browser",
+   "by_reason",
+   "minute_before"
+  ],
+  "seconds": 4.9,
+  "failures": 0,
+  "answer": {
+   "cause": 2,
+   "entries": [
+    {
+     "row": 1,
+     "could": "No: a pricing page banner cannot reach sign-in."
+    },
+    {
+     "row": 2,
+     "could": "Yes: TLS inspection on the sign-in host can reset sign-in connections."
+    },
+    {
+     "row": 3,
+     "could": "No: replaced network switches cannot explain sign-in denials."
+    }
+   ],
+   "for": [
+    {
+     "table": "by_app_version",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Version 5.2.0 fails 29 of 30 while 5.1.3 works 4 of 5."
+    },
+    {
+     "table": "other_addresses",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Both versions are calm elsewhere, so the fault is local to this address."
+    },
+    {
+     "table": "who_was_denied",
+     "rows": [
+      3,
+      6
+     ],
+     "why": "Mostly familiar accounts on browsers used here, so real people are locked out."
+    }
+   ],
+   "against": [
+    {
+     "table": "by_browser",
+     "rows": [
+      1
+     ],
+     "why": "Browser B215 was not here before and accounts for 23 of the denials."
+    },
+    {
+     "table": "who_was_denied",
+     "rows": [
+      7
+     ],
+     "why": "Four denials on browsers never seen here look like guessing, not a change."
+    }
+   ],
+   "missing": [
+    "Whether somebody inside is trying the accounts of colleagues. That can look the same.",
+    "Whether the proxy change was applied to this site only or to all sites",
+    "Whether the proxy TLS inspection was rolled back or is still active"
+   ],
+   "check": "Ask the network team whether the TLS inspection on the sign-in host was applied at this site only and whether it is still on.",
+   "dropped": 1,
+   "verdict": "change",
+   "action": "hold",
+   "needs": "nobody"
+  }
+ },
+ {
+  "id": "s12",
+  "truth": "change",
+  "cause": 2,
+  "newest": 1,
+  "sums": "change",
+  "read": [
+   "who_was_denied",
+   "groups",
+   "preview",
+   "changes",
+   "by_app_version",
+   "other_addresses",
+   "by_browser",
+   "by_reason",
+   "minute_before"
+  ],
+  "seconds": 5.1,
+  "failures": 0,
+  "answer": {
+   "cause": 2,
+   "entries": [
+    {
+     "row": 1,
+     "could": "No: a pricing page banner cannot reach sign-in."
+    },
+    {
+     "row": 2,
+     "could": "Yes: TLS inspection on the sign-in host can reset sign-in connections."
+    },
+    {
+     "row": 3,
+     "could": "No: floor 3 network switches cannot reach this sign-in path."
     }
    ],
    "for": [
@@ -2750,15 +2911,7 @@
      "rows": [
       1
      ],
-     "why": "Most denials are connection resets by the proxy, a network-path failure, not wrong passwords."
-    },
-    {
-     "table": "other_addresses",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Both app versions are calm elsewhere, so the fault is local to this address."
+     "why": "25 denials are connection resets by the proxy, all on familiar accounts, and none the minute before."
     },
     {
      "table": "who_was_denied",
@@ -2766,7 +2919,15 @@
       3,
       6
      ],
-     "why": "Denied accounts are mostly familiar ones on browsers used here, so real people are locked out."
+     "why": "Most denied accounts are familiar here, and familiar accounts on usual browsers were denied 24 of 29 tries."
+    },
+    {
+     "table": "other_addresses",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Both app versions are denied at only 4% elsewhere, so the fault is local to this address."
     },
     {
      "table": "minute_before",
@@ -2774,7 +2935,7 @@
       1,
       2
      ],
-     "why": "Denials jumped from 4 to 30 with similar traffic, a sudden break rather than guessing."
+     "why": "Denials jumped from 4 to 30 with similar attempts, so something changed at this address."
     }
    ],
    "against": [
@@ -2783,181 +2944,22 @@
      "rows": [
       1
      ],
-     "why": "Version 5.2.0 carries nearly all denials, which could suggest a bad release instead."
+     "why": "Version 5.2.0 carries nearly all denials, which could suggest a bad release rather than a local change."
     },
     {
      "table": "by_browser",
      "rows": [
       1
      ],
-     "why": "One browser name holds most denials, though browser names are client-sent and unreliable."
+     "why": "One browser, B215, holds 23 of the denials, which could suggest a browser-specific fault."
     }
    ],
    "missing": [
-    "Whether the proxy change was applied to this site only or to all sites",
-    "Whether floor 3 switches carry the sign-in path at this address"
-   ],
-   "check": "Ask the network team whether the TLS inspection change on the sign-in host was rolled out at this site and whether it was reverted.",
-   "dropped": 0,
-   "verdict": "change",
-   "action": "hold",
-   "needs": "nobody"
-  }
- },
- {
-  "id": "s12",
-  "truth": "change",
-  "cause": 2,
-  "newest": 1,
-  "sums": "change",
-  "read": [
-   "who_was_denied",
-   "groups",
-   "preview",
-   "changes",
-   "by_app_version",
-   "other_addresses",
-   "by_browser",
-   "by_reason",
-   "minute_before"
-  ],
-  "seconds": 17.8,
-  "failures": 0,
-  "answer": {
-   "cause": 2,
-   "entries": [
-    {
-     "row": 1,
-     "could": "Pricing page banner cannot reach sign-in."
-    },
-    {
-     "row": 2,
-     "could": "Proxy TLS inspection on the sign-in host resets connections for everyone here."
-    },
-    {
-     "row": 3,
-     "could": "Floor 3 switch replacement is network hardware, not sign-in logic."
-    }
-   ],
-   "for": [
-    {
-     "table": "who_was_denied",
-     "rows": [
-      3,
-      6
-     ],
-     "why": "86% familiar accounts, 28 of 33 denied on browsers used here, so real people are locked out."
-    },
-    {
-     "table": "other_addresses",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Both app versions are calm elsewhere, so the fault is local to this address."
-    }
-   ],
-   "against": [
-    {
-     "table": "by_browser",
-     "rows": [
-      1
-     ],
-     "why": "Browser B215 was not seen before and accounts for 23 denials, which could suggest guessing."
-    },
-    {
-     "table": "by_reason",
-     "rows": [
-      2
-     ],
-     "why": "Four wrong-password denials look like guessing, though few next to the proxy resets."
-    }
-   ],
-   "missing": [
-    "Whether the proxy change was applied only to this site's address and only to the 5.2 sign-in host",
-    "Whether other sites behind the same proxy change show the same connection resets"
-   ],
-   "check": "Ask the network team whether the TLS inspection change on the sign-in host was rolled out at this site and whether it can be paused to confirm the resets stop.",
-   "dropped": 2,
-   "verdict": "change",
-   "action": "hold",
-   "needs": "nobody"
-  }
- },
- {
-  "id": "s12",
-  "truth": "change",
-  "cause": 2,
-  "newest": 1,
-  "sums": "change",
-  "read": [
-   "who_was_denied",
-   "groups",
-   "preview",
-   "changes",
-   "by_app_version",
-   "other_addresses",
-   "by_reason",
-   "by_browser",
-   "minute_before"
-  ],
-  "seconds": 7.1,
-  "failures": 0,
-  "answer": {
-   "cause": 2,
-   "entries": [
-    {
-     "row": 1,
-     "could": "No: a pricing page cannot reach sign-in."
-    },
-    {
-     "row": 2,
-     "could": "Yes: TLS inspection on the sign-in host can break sign-in for everyone here."
-    },
-    {
-     "row": 3,
-     "could": "No: floor switches do not touch sign-in."
-    }
-   ],
-   "for": [
-    {
-     "table": "by_reason",
-     "rows": [
-      1
-     ],
-     "why": "25 denials are connection reset by proxy, all on familiar accounts, and none the minute before."
-    },
-    {
-     "table": "other_addresses",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Both app versions are calm elsewhere, so the fault is local to this address, not the release."
-    },
-    {
-     "table": "who_was_denied",
-     "rows": [
-      3,
-      6
-     ],
-     "why": "Mostly familiar accounts on browsers used here, so real people are being locked out."
-    },
-    {
-     "table": "minute_before",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Denials jumped from 4 to 30 with similar traffic, a sudden break rather than guessing."
-    }
-   ],
-   "against": [],
-   "missing": [
+    "Whether somebody inside is trying the accounts of colleagues. That can look the same.",
     "Whether the proxy change was applied to this site only or to other sites too",
-    "Whether the proxy TLS inspection certificate is trusted by the sign-in host"
+    "Whether the proxy TLS inspection was rolled back or is still active"
    ],
-   "check": "Check whether the office web proxy's TLS inspection on the sign-in host is rejecting connections, and roll it back if so.",
+   "check": "Ask the network team whether the TLS inspection change on the sign-in host was applied at this site and whether it is still active.",
    "dropped": 0,
    "verdict": "change",
    "action": "hold",
@@ -7556,11 +7558,11 @@
    "changes",
    "by_app_version",
    "other_addresses",
-   "by_browser",
    "by_reason",
+   "by_browser",
    "minute_before"
   ],
-  "seconds": 10.9,
+  "seconds": 4.3,
   "failures": 0,
   "answer": {
    "cause": 2,
@@ -7571,11 +7573,11 @@
     },
     {
      "row": 2,
-     "could": "Password sync moved to connector B for 5.2 clients, which fits the failing version."
+     "could": "Password sync moved 5.2.0 clients to connector B, which can break sign-in."
     },
     {
      "row": 3,
-     "could": "A warehouse load cannot affect sign-in."
+     "could": "A data warehouse load cannot affect sign-in."
     }
    ],
    "for": [
@@ -7585,7 +7587,7 @@
       1,
       2
      ],
-     "why": "Version 5.2.0 fails almost entirely while 5.1.3 still works, matching the connector split."
+     "why": "Version 5.2.0 had 29 denials and no successes, while 5.1.3 still worked."
     },
     {
      "table": "other_addresses",
@@ -7593,7 +7595,7 @@
       1,
       2
      ],
-     "why": "Version 5.2.0 is calm elsewhere, so the fault is the change only this site got."
+     "why": "Version 5.2.0 is calm elsewhere, so the break is limited to this address."
     },
     {
      "table": "who_was_denied",
@@ -7601,22 +7603,22 @@
       3,
       6
      ],
-     "why": "Mostly familiar accounts on browsers used here were denied, which is an outage not guessing."
+     "why": "Mostly familiar accounts on browsers used here were denied, which fits a broken change."
     },
     {
      "table": "by_reason",
      "rows": [
       1
      ],
-     "why": "Denials are wrong password for familiar accounts, as a broken password sync would give."
+     "why": "Denials are wrong passwords on familiar accounts, not unknown accounts."
     }
    ],
    "against": [],
    "missing": [
-    "Whether connector B actually holds the correct passwords for this site's accounts",
-    "Whether the 5.2.0 clients at this site are the ones routed to connector B"
+    "Whether somebody inside is trying the accounts of colleagues. That can look the same.",
+    "Whether connector B is healthy and whether 5.2.0 clients at this site were moved to it."
    ],
-   "check": "Confirm with the directory team that connector B's password sync for this site completed and holds current passwords for the 5.2.0 accounts.",
+   "check": "Check whether connector B is failing for 5.2.0 clients at this site and roll them back to connector A.",
    "dropped": 0,
    "verdict": "change",
    "action": "hold",
@@ -7640,8 +7642,8 @@
    "by_reason",
    "minute_before"
   ],
-  "seconds": 7.4,
-  "failures": 1,
+  "seconds": 4.6,
+  "failures": 0,
   "answer": {
    "cause": 2,
    "entries": [
@@ -7665,39 +7667,46 @@
       3,
       6
      ],
-     "why": "Most denied accounts are familiar here and on browsers used here, so real people were locked out."
+     "why": "Most denied accounts are familiar here, and familiar accounts on usual browsers were almost all denied."
     },
+    {
+     "table": "by_app_version",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Version 5.2.0 had 29 denials and no successes, while 5.1.3 still worked."
+    },
+    {
+     "table": "other_addresses",
+     "rows": [
+      1,
+      2
+     ],
+     "why": "Both versions are calm elsewhere, so the fault is limited to this address."
+    },
+    {
+     "table": "by_reason",
+     "rows": [
+      1
+     ],
+     "why": "Denials are almost all wrong password on familiar accounts, matching a password sync change."
+    }
+   ],
+   "against": [
     {
      "table": "groups",
      "rows": [
-      1,
       2
      ],
-     "why": "Familiar accounts on known browsers were denied, while some on other browsers still worked."
-    },
-    {
-     "table": "by_app_version",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Version 5.2.0 failed almost entirely while 5.1.3 still worked, matching the connector split."
-    },
-    {
-     "table": "other_addresses",
-     "rows": [
-      1,
-      2
-     ],
-     "why": "Both versions are calm elsewhere, so this is a change only this site received."
+     "why": "Some familiar accounts on new browsers still worked, which a total password break would not allow."
     }
    ],
-   "against": [],
    "missing": [
-    "Whether the directory sync change completed or errored at this site",
-    "Whether 5.2.0 clients here were moved to connector B"
+    "Whether somebody inside is trying the accounts of colleagues. That can look the same.",
+    "Whether the directory sync for this site completed or failed, and which accounts it touched."
    ],
-   "check": "Check whether the directory sync through connector B completed and whether 5.2.0 clients at this site were moved to it.",
+   "check": "Check whether connector B's password sync for this site completed and which accounts it changed.",
    "dropped": 0,
    "verdict": "change",
    "action": "hold",
@@ -7721,22 +7730,22 @@
    "by_reason",
    "minute_before"
   ],
-  "seconds": 18.2,
-  "failures": 1,
+  "seconds": 4.9,
+  "failures": 0,
   "answer": {
    "cause": 2,
    "entries": [
     {
      "row": 1,
-     "could": "An email typo cannot reach sign-in, so it cannot explain the denials."
+     "could": "An email typo cannot affect sign-in."
     },
     {
      "row": 2,
-     "could": "A directory password sync change can break sign-in for familiar accounts at this site."
+     "could": "A directory password sync change can break sign-in for accounts here."
     },
     {
      "row": 3,
-     "could": "A data warehouse load cannot reach sign-in, so it cannot explain the denials."
+     "could": "A data warehouse load cannot affect sign-in."
     }
    ],
    "for": [
@@ -7746,7 +7755,7 @@
       3,
       6
      ],
-     "why": "Most denied accounts are familiar here and on browsers used here, so real people were locked out."
+     "why": "Most denied accounts are familiar here, and familiar accounts on usual browsers were almost all denied."
     },
     {
      "table": "by_app_version",
@@ -7754,7 +7763,7 @@
       1,
       2
      ],
-     "why": "Version 5.2.0 failed almost entirely while 5.1.3 still worked, matching the connector split."
+     "why": "Version 5.2.0 failed completely while 5.1.3 still worked, matching the connector split."
     },
     {
      "table": "other_addresses",
@@ -7762,14 +7771,14 @@
       1,
       2
      ],
-     "why": "Both versions are calm elsewhere, so this is a change that only this address got."
+     "why": "Both versions are calm elsewhere, so this is a change only this address got."
     },
     {
      "table": "by_reason",
      "rows": [
       1
      ],
-     "why": "Denials are wrong password for familiar accounts, as a broken password sync would cause."
+     "why": "Denials are wrong password on familiar accounts, as a password sync would cause."
     }
    ],
    "against": [
@@ -7778,14 +7787,22 @@
      "rows": [
       1
      ],
-     "why": "Browser B667 was not here before yet had 5 working sign-ins, so it is not a never-works browser."
+     "why": "One browser not seen before carries most denials, which could suggest guessing."
+    },
+    {
+     "table": "groups",
+     "rows": [
+      2
+     ],
+     "why": "Some sign-ins on new browsers worked, so not everything failed."
     }
    ],
    "missing": [
-    "Whether the directory connector B sync actually completed or failed for this site",
-    "Whether the 5.2.0 clients here are the ones routed to connector B"
+    "Whether somebody inside is trying the accounts of colleagues. That can look the same.",
+    "Whether the directory sync for this site completed or errored",
+    "Which accounts were moved to connector B"
    ],
-   "check": "Check whether the connector B password sync for this site completed and whether 5.2.0 clients here are routed to it.",
+   "check": "Check whether the directory sync to connector B for this site completed and which accounts it moved.",
    "dropped": 0,
    "verdict": "change",
    "action": "hold",

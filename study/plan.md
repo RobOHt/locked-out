@@ -44,3 +44,11 @@ A reviewer, an AI agent that had not seen my conclusions, recounted everything a
 The test months and the sealed incidents had been seen when I made these changes, so they are no longer a clean test of the new version. The half was not touched. No limit was set on the test months.
 
 After that, one more change: the tables by app version and by browser show how many familiar accounts and how many strangers were denied, and no longer a percentage. An attacker who claimed to be a real app version had talked the model out of the guilty release. The sealed incidents were run once more with it.
+
+## Corrected after a second review (2027-01-01)
+
+- **The broken releases were filtered.** I used only windows in which at least 70 percent of the attempts had worked, and this file did not say so. Now every window counts that fits the description above, and the old selection is a row of its own. The rule looks worse this way.
+- **While it asks a person, a few accounts could be tried without end**, because denied accounts count once each. The rule now looks at the share of the attempts too. On the tuning months that costs a little in outages, 793 turned away in place of 746.
+- **The diagnosis could loosen what the rule was doing**, when it said "unclear". It no longer can.
+- **Somebody inside on the usual browser** was called an outage at 30 or 40 guesses a minute. If as many familiar people get in as a minute before, it is "unclear" now.
+- Releases at one address are now at least four windows apart, so that the row for one day does not count sign-ins twice.
