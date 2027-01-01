@@ -7,6 +7,8 @@ export interface Attempt {
   ok: boolean
   /** this account has signed in before from this address, or with this browser */
   familiar: boolean
+  /** any name for the account. Leave it out if the account does not exist, then every attempt counts for itself */
+  account?: number | string
 }
 
 export interface Limits {
@@ -25,15 +27,19 @@ export const LIMITS: Limits = { window: 60, hold: 180, denied: 12, share: 0.5 }
 
 /** If the denied accounts are less than half as familiar as this address usually is, strangers are guessing. Set on August to October 2020. */
 export const HALF = 0.5
+/** While a person is being asked, it takes clearer evidence to refuse strangers after all. Set on the same months. */
+export const QUARTER = 0.25
 
 export type Ruling = 'allow' | 'block source' | 'refuse strangers' | 'ask a person'
-/** counts: block the address. strangers: never block people who belong there. evidence: first ask whose sign-ins are failing. */
+/** counts: block the address. strangers: always refuse only strangers. evidence: first ask whose sign-ins are failing. */
 export type Policy = 'counts' | 'strangers' | 'evidence'
 
+/** Attempts are counted one by one. Denied accounts count once each, so that one account cannot speak for many. */
 export interface Tally {
   attempts: number
   denied: number
-  familiarDenied: number
+  accounts: number
+  familiarAccounts: number
 }
 
 /** Sign-ins that worked at this address before, and how many of them were familiar. */
@@ -42,27 +48,34 @@ export interface Usual {
   familiar: number
 }
 
-export const tooManyDenials = (w: Tally, l: Limits) => w.denied >= l.denied && w.denied >= l.share * w.attempts
+export const tooManyDenials = (w: Pick<Tally, 'attempts' | 'denied'>, l: Limits) => w.denied >= l.denied && w.denied >= l.share * w.attempts
 
 /** The familiar share to expect here. An address nobody has used yet starts at a half. */
 export const expected = (u: Usual) => (u.familiar + 1) / (u.worked + 2)
 
-export function rule(policy: Policy, w: Tally, l: Limits, usual: Usual): Ruling {
+export function rule(policy: Policy, w: Tally, l: Limits, usual: Usual, less = HALF): Ruling {
   if (!tooManyDenials(w, l)) return 'allow'
   if (policy === 'counts') return 'block source'
   if (policy === 'strangers') return 'refuse strangers'
-  return w.familiarDenied < HALF * expected(usual) * w.denied ? 'refuse strangers' : 'ask a person'
+  return w.familiarAccounts < less * expected(usual) * w.accounts ? 'refuse strangers' : 'ask a person'
+}
+
+export function tally(events: Attempt[]): Tally {
+  const denied = events.filter((e) => !e.ok)
+  const once = (l: Attempt[]) => new Set(l.map((e, i) => e.account ?? `unknown ${i}`)).size
+  return { attempts: events.length, denied: denied.length, accounts: once(denied), familiarAccounts: once(denied.filter((e) => e.familiar)) }
 }
 
 /** Would this attempt get through while the ruling is in force? */
 export const passes = (ruling: Ruling, a: Pick<Attempt, 'familiar'>) =>
   ruling === 'block source' ? false : ruling === 'refuse strangers' ? a.familiar : true
 
-/** One address over time. A refused attempt never reaches the sign-in service, so its outcome is not used. */
+/** One address over time. A refused attempt never reaches the sign-in service, so nothing is learned from it. */
 export class Gate {
   private recent: Attempt[] = []
   private from = 0
-  private w: Tally = { attempts: 0, denied: 0, familiarDenied: 0 }
+  private w: Tally = { attempts: 0, denied: 0, accounts: 0, familiarAccounts: 0 }
+  private times = new Map<number | string, number>()
   readonly usual: Usual = { worked: 0, familiar: 0 }
   readonly policy: Policy
   readonly limits: Limits
@@ -80,7 +93,15 @@ export class Gate {
     this.w.attempts += by
     if (a.ok) return
     this.w.denied += by
-    if (a.familiar) this.w.familiarDenied += by
+    if (a.account !== undefined) {
+      const key = a.familiar ? a.account : `new ${a.account}`
+      const n = (this.times.get(key) ?? 0) + by
+      if (n) this.times.set(key, n)
+      else this.times.delete(key)
+      if (n !== (by === 1 ? 1 : 0)) return
+    }
+    this.w.accounts += by
+    if (a.familiar) this.w.familiarAccounts += by
   }
 
   /** Remembers a sign-in that worked, to know what is normal here. */
@@ -88,6 +109,13 @@ export class Gate {
     if (!a.ok) return
     this.usual.worked++
     if (a.familiar) this.usual.familiar++
+  }
+
+  private rules(next: Ruling, t: number) {
+    this.ruling = next
+    this.until = t + this.limits.hold
+    this.rulings++
+    if (next === 'ask a person') this.asked++
   }
 
   /** Returns true if the attempt was let through. */
@@ -102,14 +130,10 @@ export class Gate {
     this.recent.push(a)
     this.count(a, 1)
     this.learn(a)
-    if (this.ruling === 'allow') {
-      const next = rule(this.policy, this.w, this.limits, this.usual)
-      if (next !== 'allow') {
-        this.ruling = next
-        this.until = a.t + this.limits.hold
-        this.rulings++
-        if (next === 'ask a person') this.asked++
-      }
+    // While a person is being asked, it keeps looking. If strangers take over, they are refused after all.
+    if (this.ruling === 'allow' || this.ruling === 'ask a person') {
+      const next = rule(this.policy, this.w, this.limits, this.usual, this.ruling === 'ask a person' ? QUARTER : HALF)
+      if (next !== 'allow' && next !== this.ruling) this.rules(next, a.t)
     }
     return true
   }

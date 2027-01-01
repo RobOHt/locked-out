@@ -32,7 +32,7 @@ export interface Spec {
   guesses: number
   /** random: names nobody has. leaked: a list in which some exist. colleagues: accounts that belong to this address */
   names: 'random' | 'leaked' | 'colleagues'
-  /** how many different browsers the guesses claim to be */
+  /** how many different browsers the guesses claim to be, 0 for the one that most people here use */
   devices: number
   /** the app version that the guesses claim to be */
   guessApp: string
@@ -82,6 +82,8 @@ export function build(spec: Spec): { events: Event[]; usual: Usual } {
     }
   })
   const members = [...people.keys()].filter((a) => a >= 0)
+  const often = Map.groupBy(events.filter((e) => e.ok && e.t < ALARM), (e) => e.device)
+  const usualBrowser = [...often].sort((a, b) => b[1].length - a[1].length)[0]![0]
   const count = Math.round((spec.guesses * (END - ALARM)) / ALARM)
   for (let i = 0; i < count; i++) {
     const t = ALARM + ((i + random()) * (END - ALARM)) / count
@@ -90,7 +92,7 @@ export function build(spec: Spec): { events: Event[]; usual: Usual } {
     events.push({
       t: Math.round(t * 10) / 10, ok: false, familiar: inside, guess: true, broken: false,
       account: inside ? `A${members[Math.floor(random() * members.length)]! + 1}` : `X${i + 1}`,
-      device: named(50 + Math.floor(random() * Math.max(1, spec.devices))), app: spec.guessApp, reason: exists ? 'wrong password' : 'no such account',
+      device: spec.devices ? named(50 + Math.floor(random() * spec.devices)) : usualBrowser, app: spec.guessApp, reason: exists ? 'wrong password' : 'no such account',
     })
   }
   events.sort((a, b) => a.t - b.t)

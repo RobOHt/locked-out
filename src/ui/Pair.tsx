@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LIMITS, expected, rule } from '../core/gate.ts'
+import { LIMITS, expected, rule, tally } from '../core/gate.ts'
 import { pair } from '../core/scene.ts'
 import { Dots } from './Dots.tsx'
 
@@ -8,8 +8,7 @@ const sides = [
   { id: 'A', ...calm, what: 'A new app version broke sign-in', who: 'These are people who belong here' },
   { id: 'B', ...run, what: 'Somebody is guessing account names', who: 'These are strangers' },
 ].map((s) => {
-  const denied = s.events.filter((e) => !e.ok)
-  const w = { attempts: s.events.length, denied: denied.length, familiarDenied: denied.filter((e) => e.familiar).length }
+  const w = tally(s.events.map(({ account, ...e }) => (account < 0 ? e : { ...e, account })))
   return { ...s, ...w, usually: Math.round(100 * expected(s.usual)), counts: rule('counts', w, LIMITS, s.usual), evidence: rule('evidence', w, LIMITS, s.usual) }
 })
 
@@ -27,7 +26,7 @@ export function Pair() {
             {!picked ? <button onClick={() => pick(s.id)}>Block address {s.id}</button> : (
               <div className="reveal">
                 <h2>{s.what}</h2>
-                <p><b>{s.familiarDenied} of the {s.denied}</b> denied attempts were on accounts that had signed in before, from this address or with this browser. {s.who}: usually {s.usually} in 100 sign-ins here are that familiar.</p>
+                <p><b>{s.familiarAccounts} of the {s.accounts}</b> denied accounts had signed in before, from this address or with this browser. {s.who}: usually {s.usually} in 100 sign-ins here are that familiar.</p>
                 <dl><div><dt>By counts</dt><dd>{s.counts === 'block source' ? 'block the address' : s.counts}</dd></div><div><dt>By evidence</dt><dd>{s.evidence === 'ask a person' ? 'block nobody, ask a person' : 'refuse only strangers'}</dd></div></dl>
               </div>
             )}

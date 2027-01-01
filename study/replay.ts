@@ -1,104 +1,129 @@
-// Replays the public sign-in dataset through the rules. node study/replay.ts <folder with the .bin files> [tune|test] [seconds per window]
+// Replays the dataset through the rules, in the order in which it happened.
+// node study/replay.ts <folder from prepare.py> [tune|test] [seconds per window]
 import { readFileSync, writeFileSync } from 'node:fs'
-import { Gate, type Limits, type Policy } from '../src/core/gate.ts'
+import { Gate, type Attempt, type Limits, type Policy } from '../src/core/gate.ts'
 
-const [dir = '../nox-data/bin', part = 'tune', span = '3600'] = process.argv.slice(2)
+const [dir = 'data', part = 'tune', span = '21600'] = process.argv.slice(2)
 const u32 = (n: string) => { const b = readFileSync(`${dir}/${n}.bin`); return new Uint32Array(b.buffer, b.byteOffset, b.length / 4) }
-const ip = u32('ip'), t = u32('t'), u = u32('u'), f = new Uint8Array(readFileSync(`${dir}/f.bin`))
-const at = (d: string) => Date.parse(d + 'T00:00:00Z') / 1000
+const ip = u32('ip'), t = u32('t'), u = u32('u'), d = u32('d'), pa = u32('pa'), pb = u32('pb'), f = new Uint8Array(readFileSync(`${dir}/f.bin`))
+const at = (s: string) => Date.parse(s + 'T00:00:00Z') / 1000
 const [start, end] = part === 'tune' ? [at('2020-08-01'), at('2020-11-01')] : [at('2020-11-01'), at('2021-03-01')]
-const W = Number(span)
+const W = Number(span), N = t.length
 const limits: Limits = { window: W, hold: 3 * W, denied: 12, share: 0.5 }
-const OK = 1, GHOST = 2, ATTACK = 4, TAKEOVER = 8, FAMILIAR = 48
-
-// A small seeded generator, so that every run draws the same releases.
-let seed = part === 'tune' ? 1 : 2
-const random = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296 }
-
-interface Sum { rulings: number; asked: number; guesses: number; guessesRefused: number; real: number; realRefused: number; addresses: Set<number> }
+const OK = 1, UNKNOWN = 2, ATTACK = 4, TAKEOVER = 8
 const policies: Policy[] = ['counts', 'strangers', 'evidence']
-const plain = policies.map((): Sum => ({ rulings: 0, asked: 0, guesses: 0, guessesRefused: 0, real: 0, realRefused: 0, addresses: new Set() }))
+let addresses = 0
+for (const x of ip) if (x >= addresses) addresses = x + 1
+let first = 0
+while (t[first]! < start) first++
+let last = first
+while (last < N && t[last]! < end) last++
 
-interface Release { from: number; a: number; to: number; i: number }
-const releases: Release[] = []
-const N = ip.length
-for (let a = 0; a < N; ) {
-  let b = a
-  while (b < N && ip[b] === ip[a]) b++
-  // the traffic as it was
-  if (b - a >= 12) {
-    const gates = policies.map((p) => new Gate(p, limits))
-    for (let i = a; i < b; i++) {
-      const e = { t: t[i]!, ok: !!(f[i]! & OK), familiar: !!(f[i]! & FAMILIAR) }
-      if (e.t < start) { gates.forEach((g) => g.learn(e)); continue }
-      if (e.t >= end) break
-      const real = e.ok && !(f[i]! & TAKEOVER), guess = !!(f[i]! & GHOST)
-      gates.forEach((g, k) => {
-        const s = plain[k]!, through = g.step(e)
-        if (guess) { s.guesses++; if (!through) s.guessesRefused++ }
-        if (real) { s.real++; if (!through) { s.realRefused++; s.addresses.add(ip[a]!) } }
-      })
-    }
-    gates.forEach((g, k) => { plain[k]!.rulings += g.rulings; plain[k]!.asked += g.asked })
-    // places where many people share the address, to break a release there
-    if (!(f[a]! & ATTACK)) {
-      let free = 0
-      for (let i = a; i < b; i++) {
-        if (t[i]! < start || t[i]! >= end - 5 * W || t[i]! < free || !(f[i]! & OK)) continue
-        const people = new Set<number>(); let ok = 0, all = 0
-        for (let j = i; j < b && t[j]! < t[i]! + W; j++) { all++; if (f[j]! & OK) { ok++; people.add(u[j]!) } }
-        if (ok >= 15 && people.size >= 10 && ok >= 0.7 * all) { releases.push({ from: t[i]!, a, to: b, i }); free = t[i]! + 24 * 3600 }
-      }
-    }
-  }
-  a = b
+const range = (n: number[]) => { const s = [...n].sort((a, b) => a - b); return { median: s[s.length >> 1]!, least: s[0]!, most: s.at(-1)! } }
+
+// Who is familiar before the period starts is the same for every rule.
+const byAddress = new Uint8Array(N), byBrowser = new Uint8Array(N), worked = new Uint32Array(addresses), known = new Uint32Array(addresses)
+for (let i = 0; i < first; i++) {
+  if (!(f[i]! & OK)) continue
+  worked[ip[i]!]!++
+  if (byAddress[pa[i]!] || byBrowser[pb[i]!]) known[ip[i]!]!++
+  byAddress[pa[i]!] = byBrowser[pb[i]!] = 1
 }
 
-// A broken release: for one window most sign-ins that used to work are denied, then it is rolled back.
-// `guesses` adds a guessing run at the same address in the same window, that many tries for every real sign-in.
-function breakReleases(guesses: number) {
-  const out = policies.map(() => ({ blocked: 0, asked: 0, shutOut: 0, releasesWithShutOut: 0, guessesRefused: 0 }))
+/** The traffic as it was. Each rule learns only from the sign-ins that it let through itself. */
+function traffic(policy: Policy) {
+  const a = byAddress.slice(), b = byBrowser.slice(), gates = new Map<number, Gate>()
+  const s = { rulings: 0, asked: 0, unknown: 0, unknownRefused: 0, wrong: 0, wrongRefused: 0, real: 0, realRefused: 0, takeovers: 0, takeoversRefused: 0, addresses: 0 }
+  const hit = new Set<number>()
+  for (let i = first; i < last; i++) {
+    const at = ip[i]!, ok = !!(f[i]! & OK), unknown = !!(f[i]! & UNKNOWN)
+    let g = gates.get(at)
+    if (!g) { gates.set(at, (g = new Gate(policy, limits))); g.usual.worked = worked[at]!; g.usual.familiar = known[at]! }
+    const through = g.step({ t: t[i]!, ok, familiar: !unknown && !!(a[pa[i]!] || b[pb[i]!]), ...(unknown ? {} : { account: u[i]! }) })
+    if (through && ok) a[pa[i]!] = b[pb[i]!] = 1
+    if (f[i]! & TAKEOVER) { s.takeovers++; if (!through) s.takeoversRefused++ }
+    else if (ok) { s.real++; if (!through) { s.realRefused++; hit.add(at) } }
+    else if (unknown) { s.unknown++; if (!through) s.unknownRefused++ }
+    else { s.wrong++; if (!through) s.wrongRefused++ }
+  }
+  for (const g of gates.values()) { s.rulings += g.rulings; s.asked += g.asked }
+  return { ...s, addresses: hit.size }
+}
+
+// A broken release is made at every address, and for every day, where enough people sign in and it mostly works.
+const rows = new Map<number, number[]>()
+const many = new Uint32Array(addresses)
+for (let i = first; i < last; i++) many[ip[i]!]!++
+for (let i = first; i < last; i++) if (many[ip[i]!]! >= 15 && !(f[i]! & ATTACK)) { const l = rows.get(ip[i]!); if (l) l.push(i); else rows.set(ip[i]!, [i]) }
+const releases: number[][] = []
+const places = new Set<number>()
+for (const [a, l] of rows) {
+  let free = 0
+  for (let k = 0; k < l.length; k++) {
+    const i = l[k]!
+    if (t[i]! < free || !(f[i]! & OK) || t[i]! >= end - 5 * W) continue
+    const people = new Set<number>(); let ok = 0, all = 0, j = k
+    for (; j < l.length && t[l[j]!]! < t[i]! + W; j++) { all++; if (f[l[j]!]! & OK) { ok++; people.add(u[l[j]!]!) } }
+    if (ok < 15 || people.size < 10 || ok < 0.7 * all) continue
+    while (j < l.length && t[l[j]!]! < t[i]! + 4 * W) j++
+    releases.push(l.slice(k, j)); places.add(a)
+    free = t[i]! + 24 * 3600
+  }
+}
+// When a pair of account and address, or account and browser, first worked.
+const never = 0xffffffff
+const firstA = new Uint32Array(N).fill(never), firstB = new Uint32Array(N).fill(never)
+for (let i = 0; i < last; i++) if (f[i]! & OK) { if (firstA[pa[i]!] === never) firstA[pa[i]!] = i; if (firstB[pb[i]!] === never) firstB[pb[i]!] = i }
+const before = new Map<number, [number, number][]>() // address: [row, familiar] of the sign-ins that worked in the period
+const usualAt = (a: number, row: number) => { // what was usual at the address when the release went out
+  let w = worked[a]!, k = known[a]!
+  for (const [i, fam] of before.get(a) ?? []) { if (i >= row) break; w++; k += fam }
+  return { worked: w, familiar: k }
+}
+for (const a of places) before.set(a, rows.get(a)!.filter((i) => f[i]! & OK).map((i) => [i, Number(firstA[pa[i]!]! < i || firstB[pb[i]!]! < i)]))
+
+function breakReleases(guesses: number, draw: number) {
+  let seed = draw
+  const random = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296 }
+  const out = policies.map(() => ({ shutOut: 0, guessesRefused: 0, acted: 0, asked: 0 }))
   let working = 0, tries = 0
-  const shares: number[] = []
   for (const r of releases) {
-    const broken = [0.7, 0.85, 1][Math.floor(random() * 3)]!
-    const luck = new Map<number, boolean>()
-    const gates = policies.map((p) => new Gate(p, limits))
-    for (let i = r.a; i < r.i; i++) gates.forEach((g) => g.learn({ t: 0, ok: !!(f[i]! & OK), familiar: !!(f[i]! & FAMILIAR) }))
-    const missed = policies.map(() => 0)
-    let familiar = 0, denied = 0
-    const events: { t: number; ok: boolean; familiar: boolean; guess: boolean }[] = []
-    for (let i = r.i; i < r.to && t[i]! < r.from + 4 * W; i++) {
-      const worked = !!(f[i]! & OK), down = t[i]! < r.from + W
+    const i0 = r[0]!, a = ip[i0]!, from = t[i0]!, broken = [0.7, 0.85, 1][Math.floor(random() * 3)]!, luck = new Map<number, boolean>()
+    const events: { t: number; ok: boolean; i: number }[] = []
+    for (const i of r) {
       if (!luck.has(u[i]!)) luck.set(u[i]!, random() < broken)
-      const ok = worked && !(down && luck.get(u[i]!))
-      const e = { t: t[i]!, ok, familiar: !!(f[i]! & FAMILIAR), guess: false }
-      if (worked && !ok) { denied++; if (e.familiar) familiar++ }
-      events.push(e)
-      if (down) for (let g = 0; g < guesses; g++) events.push({ t: r.from + Math.floor(random() * W), ok: false, familiar: false, guess: true })
+      const down = t[i]! < from + W
+      events.push({ t: t[i]!, ok: !!(f[i]! & OK) && !(down && luck.get(u[i]!)), i })
+      if (down) for (let g = 0; g < guesses; g++) events.push({ t: from + Math.floor(random() * W), ok: false, i: -1 })
     }
     events.sort((x, y) => x.t - y.t)
-    for (const e of events) {
-      if (e.ok) working++
-      if (e.guess) tries++
-      gates.forEach((g, k) => { if (g.step(e)) return; if (e.ok) missed[k]!++; if (e.guess) out[k]!.guessesRefused++ })
-    }
-    shares.push(familiar / Math.max(1, denied))
-    gates.forEach((g, k) => { const o = out[k]!; if (g.rulings > g.asked) o.blocked++; if (g.asked) o.asked++; o.shutOut += missed[k]!; if (missed[k]) o.releasesWithShutOut++ })
+    for (const e of events) { if (e.ok) working++; if (e.i < 0) tries++ }
+    const usual = usualAt(a, i0)
+    policies.forEach((p, k) => {
+      const g = new Gate(p, limits), learned = new Set<string>(), o = out[k]!
+      Object.assign(g.usual, usual)
+      for (const e of events) {
+        const i = e.i, unknown = i < 0 || !!(f[i]! & UNKNOWN)
+        const familiar = !unknown && (firstA[pa[i]!]! < i0 || firstB[pb[i]!]! < i0 || learned.has(`a${pa[i]}`) || learned.has(`b${pb[i]}`))
+        const x: Attempt = { t: e.t, ok: e.ok, familiar, ...(unknown ? {} : { account: u[i]! }) }
+        if (g.step(x)) { if (e.ok) { learned.add(`a${pa[i]}`); learned.add(`b${pb[i]}`) } }
+        else if (e.ok) o.shutOut++
+        else if (i < 0) o.guessesRefused++
+      }
+      if (g.rulings > g.asked) o.acted++
+      if (g.asked) o.asked++
+    })
   }
-  shares.sort((x, y) => x - y)
+  return { working, tries, out }
+}
+function draws(guesses: number) {
+  const all = Array.from({ length: 21 }, (_, n) => breakReleases(guesses, (part === 'tune' ? 1000 : 2000) + n))
   return {
-    n: releases.length, addresses: new Set(releases.map((r) => ip[r.i])).size, workingSignIns: working, guesses: tries,
-    familiarShare: shares.length ? [0, 0.01, 0.05, 0.5, 0.95].map((q) => +shares[Math.floor(q * (shares.length - 1))]!.toFixed(3)) : [],
-    ...Object.fromEntries(policies.map((n, k) => [n, out[k]])),
+    n: releases.length, addresses: places.size, draws: all.length, working: range(all.map((x) => x.working)).median, guesses: all[0]!.tries,
+    ...Object.fromEntries(policies.map((p, k) => [p, { shutOut: range(all.map((x) => x.out[k]!.shutOut)), guessesRefused: range(all.map((x) => x.out[k]!.guessesRefused)).median, acted: range(all.map((x) => x.out[k]!.acted)).median, asked: range(all.map((x) => x.out[k]!.asked)).median }])),
   }
 }
-const result = {
-  part, window: W,
-  traffic: Object.fromEntries(policies.map((n, k) => [n, { ...plain[k]!, addresses: plain[k]!.addresses.size }])),
-  release: breakReleases(0),
-  releaseAndRun: breakReleases(1),
-  releaseAndBigRun: breakReleases(4),
-}
+const result = { part, window: W, attempts: last - first, traffic: Object.fromEntries(policies.map((p) => [p, traffic(p)])), release: draws(0), releaseAndRun: draws(1), releaseAndBigRun: draws(4) }
+void d
 console.log(JSON.stringify(result, null, 1))
 if (process.env.SAVE) writeFileSync(process.env.SAVE, JSON.stringify(result, null, 1) + '\n')

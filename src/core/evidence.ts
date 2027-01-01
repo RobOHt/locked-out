@@ -18,35 +18,45 @@ export interface Case {
   to: number
 }
 
+const ghost = (e: Event) => e.reason === 'no such account'
+/** Different accounts. An attempt on an account that does not exist counts for itself. */
+const accounts = (l: Event[]) => new Set(l.map((e, i) => (ghost(e) ? `none ${i}` : e.account))).size
+
 /** The sums behind the tables. In an outage strangers fail next to familiar people, in the proportion that is usual here. */
 export function sums(c: Case) {
-  const now = c.events.filter((e) => e.t >= c.from && e.t < c.to)
-  const here = new Set(c.events.filter((e) => e.t < c.from).map((e) => e.device))
-  const alive = new Set(now.filter((e) => e.ok).map((e) => e.device))
-  const familiar = now.filter((e) => e.familiar), denied = now.filter((e) => !e.ok)
-  const usual = familiar.filter((e) => here.has(e.device) || alive.has(e.device))
+  const now = c.events.filter((e) => e.t >= c.from && e.t < c.to), before = c.events.filter((e) => e.t < c.from)
+  const here = new Set(before.map((e) => e.device)), alive = new Set(now.filter((e) => e.ok).map((e) => e.device))
+  const denied = now.filter((e) => !e.ok), familiar = denied.filter((e) => e.familiar), strangers = denied.filter((e) => !e.familiar)
+  const usual = now.filter((e) => e.familiar && (here.has(e.device) || alive.has(e.device)))
   const dead = denied.filter((e) => !here.has(e.device) && !alive.has(e.device))
-  const familiarDenied = denied.filter((e) => e.familiar).length
   const share = expected(c.usual)
   return {
-    denied: denied.length, familiarDenied, strangersDenied: denied.length - familiarDenied,
-    strangersExpected: Math.round((familiarDenied * (1 - share)) / share),
+    denied: denied.length, accountsDenied: accounts(denied), familiarDenied: accounts(familiar), strangersDenied: accounts(strangers),
+    strangersExpected: Math.round((accounts(familiar) * (1 - share)) / share),
     usualTries: usual.length, usualDenied: usual.filter((e) => !e.ok).length,
-    deadTries: dead.length, deadFamiliar: dead.filter((e) => e.familiar).length,
+    deadTries: dead.length, deadFamiliar: accounts(dead.filter((e) => e.familiar)),
+    familiarBefore: before.filter((e) => e.familiar).length, familiarNow: now.filter((e) => e.familiar).length, workedNow: now.filter((e) => e.ok).length,
   }
 }
 
-const tooManyStrangers = (s: ReturnType<typeof sums>) => s.strangersDenied - s.strangersExpected >= 12
+const tooManyStrangers = (s: ReturnType<typeof sums>) => s.strangersDenied - s.strangersExpected >= 10
 
 /** What the sums point to. On the practice incidents no model was as good at this, so code decides it. */
 export type Verdict = 'guessing' | 'change' | 'both' | 'unclear'
 export function diagnose(c: Case): Verdict {
   const s = sums(c)
+  // One account over and over is a stuck app or somebody after that account. Neither is a run, and a block does not help.
+  if (s.accountsDenied < 5) return 'unclear'
+  // Everybody familiar is gone at once and nothing works. New account numbers after a move look like this, and so does a flood.
+  if (s.familiarBefore >= 5 && !s.familiarNow && !s.workedNow) return 'unclear'
   const broken = s.usualDenied >= 5 && s.usualDenied >= 0.3 * s.usualTries
   const strangers = tooManyStrangers(s)
-  const guessed = strangers || s.deadFamiliar >= 12
+  const guessed = strangers || s.deadFamiliar >= 10
   // Familiar accounts that fail, and nobody wrote down why: an outage and a colleague's stolen laptop look the same.
   if (!strangers && !c.changes.length && !c.elsewhere.length) return 'unclear'
+  // Familiar accounts are tried far more often than a minute ago, on the browsers people use here.
+  // That is somebody inside who tries colleagues, or people who retry a lot in an outage.
+  if (broken && !guessed && s.familiarNow >= 2.5 * Math.max(5, s.familiarBefore)) return 'unclear'
   return broken && guessed ? 'both' : broken ? 'change' : guessed ? 'guessing' : 'unclear'
 }
 
@@ -102,11 +112,13 @@ export const TOOLS = {
         columns: ['question', 'answer'],
         rows: [
           ['denied attempts', `${s.denied} of ${now.length}`],
-          ['familiar accounts among them', `${s.familiarDenied} (${pct(s.familiarDenied, s.denied)}, usual here is ${Math.round(100 * expected(c.usual))}%)`],
-          ['strangers among them', s.strangersDenied],
-          ['strangers to expect next to so many familiar denials in an outage', s.strangersExpected],
+          ['different accounts among them', s.accountsDenied],
+          ['familiar ones among these accounts', `${s.familiarDenied} (${pct(s.familiarDenied, s.accountsDenied)}, usual here is ${Math.round(100 * expected(c.usual))}%)`],
+          ['strangers among these accounts', s.strangersDenied],
+          ['strangers to expect next to so many familiar accounts in an outage', s.strangersExpected],
           ['familiar accounts on browsers that are used here: tries, and denied', `${s.usualTries}, ${s.usualDenied} denied`],
-          ['denied on browsers that were not here before and never work', `${s.deadTries}, ${s.deadFamiliar} of them on familiar accounts`],
+          ['denied on browsers that were not here before and never work', `${s.deadTries}, on ${s.deadFamiliar} familiar accounts`],
+          ['tries on familiar accounts, in the minute before and now', `${s.familiarBefore}, then ${s.familiarNow}`],
           ['the pattern these sums point to', pattern],
         ],
         note: 'Familiar means that the account signed in before, from this address or with this browser.',
@@ -122,7 +134,6 @@ export const TOOLS = {
         const e = now.filter(is)
         return [name, e.length, e.filter((x) => x.ok).length, e.filter((x) => !x.ok).length, distinct(e, 'account')]
       }
-      const ghost = (e: Event) => e.reason === 'no such account'
       return {
         title: 'Who was there in this minute',
         columns: ['group', 'attempts', 'worked', 'denied', 'accounts'],

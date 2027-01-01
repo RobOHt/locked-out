@@ -74,7 +74,7 @@ export function replay(rows: LogRow[], limits: Limits): { attempts: number; work
     for (const s of state) {
       let g = s.gates.get(r.address)
       if (!g) s.gates.set(r.address, (g = new Gate(s.policy, limits)))
-      if (g.step({ t: r.t, ok: r.ok, familiar })) continue
+      if (g.step({ t: r.t, ok: r.ok, familiar, ...(r.account ? { account: r.account } : {}) })) continue
       if (!r.ok) { s.denied++; continue }
       s.away.set(r.address, (s.away.get(r.address) ?? 0) + 1)
       s.people.add(r.account)

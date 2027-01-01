@@ -30,3 +30,15 @@
 ## What went wrong in the first sealed run
 
 The worker accepted only three reasons for a denial and turned all others into "wrong password", so 20 of the 40 sealed incidents reached the model altered. I saw it when a stronger model read every line of the agent next to its rows. The first run is kept in `results/agent-sealed-altered-reasons.json`. I had looked at its output by then. Two things changed before the second run: the reasons go through as written, and the agent takes a second look at its own lines and removes those that misread a row. The prompt that finds the cause did not change.
+
+## Corrected after a review (2027-01-01)
+
+A reviewer, an AI agent that had not seen my conclusions, recounted everything and found mistakes in the replay and holes in the rule. The results of the first version are in the history of this repository.
+
+- **The replay helped my rule.** Whether an account is familiar was worked out from all sign-ins that worked, also those the rule had refused. So a refused stranger was familiar at the next try. With that corrected, the first version turned away 16,469 real sign-ins on the test months and not 11,905. Now the replay runs in the order of time, and each rule learns only from what it let through itself.
+- **One account could switch the rule off** by failing again and again. Denied accounts now count once each.
+- **While it asks a person, the rule keeps looking** and refuses strangers after all if they take over. For that it takes clearer evidence, a quarter in place of a half. I picked the quarter on the tuning months from 0, a quarter, 0.35 and a half.
+- **One draw of the broken releases** is a matter of luck, so there are 21 now, and I report the median and the range.
+- **The diagnosis says "unclear"** for one account that fails over and over, for an address where everybody familiar is gone at once, and for many more tries on familiar accounts than a minute before.
+
+The test months and the sealed incidents had been seen when I made these changes, so they are no longer a clean test of the new version. The half was not touched. No limit was set on the test months.

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { check, holds, investigate, readTurn, type Ask, type Seen } from '../src/core/agent.ts'
 import { TOOLS, diagnose, isTool, propose, type ToolName } from '../src/core/evidence.ts'
-import { Gate, LIMITS, rule, tooManyDenials } from '../src/core/gate.ts'
+import { Gate, LIMITS, rule, tally, tooManyDenials } from '../src/core/gate.ts'
 import { play, playAnswer, readSpec, ruled } from '../src/core/incident.ts'
 import { BadLog, cells, readLog, replay } from '../src/core/log.ts'
 import { APP, build, pair, type Spec } from '../src/core/scene.ts'
@@ -13,12 +13,12 @@ const release = { ...base, breaks: 0.8 }, run = { ...base, guesses: 80 }, both =
 describe('the rules', () => {
   it('sees an alarm in the same published sign-in examples that end in a block', () => {
     // requests, denied, from noxbastion.com on 2027-01-01
-    for (const [attempts, denied] of [[32, 26], [16, 12], [28, 19], [46, 29], [48, 31], [20, 13], [20, 12]] as const) expect(tooManyDenials({ attempts, denied, familiarDenied: 0 }, LIMITS)).toBe(true)
-    for (const [attempts, denied] of [[10, 4], [72, 18], [54, 14], [58, 14], [124, 26], [48, 6], [18, 8], [26, 3], [6, 0]] as const) expect(tooManyDenials({ attempts, denied, familiarDenied: 0 }, LIMITS)).toBe(false)
+    for (const [attempts, denied] of [[32, 26], [16, 12], [28, 19], [46, 29], [48, 31], [20, 13], [20, 12]] as const) expect(tooManyDenials({ attempts, denied }, LIMITS)).toBe(true)
+    for (const [attempts, denied] of [[10, 4], [72, 18], [54, 14], [58, 14], [124, 26], [48, 6], [18, 8], [26, 3], [6, 0]] as const) expect(tooManyDenials({ attempts, denied }, LIMITS)).toBe(false)
   })
   it('tells the two opening windows apart although the counts are equal', () => {
     const { run, calm } = pair()
-    const w = (e: typeof run.events) => ({ attempts: e.length, denied: e.filter((x) => !x.ok).length, familiarDenied: e.filter((x) => !x.ok && x.familiar).length })
+    const w = (e: typeof run.events) => tally(e.map(({ account, ...x }) => (account < 0 ? x : { ...x, account })))
     expect(w(run.events)).toMatchObject({ attempts: 46, denied: 29 })
     expect(w(calm.events)).toMatchObject({ attempts: 46, denied: 29 })
     expect(rule('evidence', w(run.events), LIMITS, run.usual)).toBe('refuse strangers')
@@ -45,6 +45,23 @@ describe('the diagnosis', () => {
       expect(d(both)).toEqual(['both', 'refuse strangers'])
       expect(d(inside)).toEqual(['guessing', 'refuse new browsers'])
     }
+  })
+  it('says that it does not know in the cases that look alike', () => {
+    for (const place of [0, 1, 2, 3]) {
+      const d = (s: Spec) => diagnose(ruled({ ...s, place }).case)
+      expect(d({ ...inside, devices: 0 }), 'an insider on the usual browser').toBe('unclear')
+    }
+    const c = ruled(base).case, calm = c.events.filter((e) => e.t < 60), stuck = { ...calm.find((e) => e.ok && e.familiar)!, ok: false, reason: 'wrong password' }
+    expect(diagnose({ ...c, events: [...calm, ...Array.from({ length: 60 }, (_, i) => ({ ...stuck, t: 60 + i }))] }), 'one stuck app').toBe('unclear')
+    const moved = c.events.map((e) => (e.t < 60 ? e : { ...e, ok: false, familiar: false, account: `new ${e.account}`, reason: 'wrong password' }))
+    expect(diagnose({ ...c, events: moved }), 'new account numbers for everybody').toBe('unclear')
+  })
+  it('is not fooled by one familiar account that keeps failing', () => {
+    const g = new Gate('evidence')
+    Object.assign(g.usual, { worked: 20, familiar: 10 })
+    let refused = 0
+    for (let i = 0; i < 300; i++) if (!g.step(i % 3 ? { t: i / 2, ok: false, familiar: false, account: `x${i}` } : { t: i / 2, ok: false, familiar: true, account: 'bob' })) refused++
+    expect(refused).toBeGreaterThan(150)
   })
   it('does not pretend to know when nobody wrote anything down', () => {
     expect(diagnose(ruled({ ...release, changes: [], elsewhere: [] }).case)).toBe('unclear')
@@ -106,7 +123,7 @@ describe('the agent', () => {
   it('takes only incidents within limits from the page', () => {
     expect(readSpec(null)).toBeNull()
     const s = readSpec({ place: 99, seed: -4, breaks: 7, guesses: 1e9, names: 'x', devices: 'a', guessApp: 'y'.repeat(999), changes: Array(50).fill({ ago: 1, text: 'z'.repeat(999) }), elsewhere: 'no' })!
-    expect(s).toMatchObject({ place: 3, seed: 1, breaks: 1, guesses: 400, names: 'random', devices: 1, elsewhere: [] })
+    expect(s).toMatchObject({ place: 3, seed: 1, breaks: 1, guesses: 400, names: 'random', devices: 0, elsewhere: [] })
     expect(s.changes).toHaveLength(5)
     expect(s.guessApp).toHaveLength(200)
     expect(build(s).events.length).toBeLessThan(2000)
