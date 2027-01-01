@@ -1,0 +1,1020 @@
+[
+ {
+  "id": "night-script",
+  "truth": "guessing",
+  "why": "One device runs through names that do not exist with a command line tool, staff on both app versions still get in, and nothing relevant was changed.",
+  "spec": {
+   "place": 0,
+   "seed": 1107,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 140,
+   "names": "random",
+   "devices": 1,
+   "guessApp": "curl/8.4.0",
+   "changes": [
+    {
+     "ago": 1310,
+     "text": "Canteen menu page moved to the new intranet"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     388,
+     29
+    ],
+    [
+     "5.1.3",
+     1012,
+     81
+    ],
+    [
+     "curl/8.4.0",
+     0,
+     0
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "six-minutes-after-release",
+  "truth": "guessing",
+  "why": "The release looks guilty, but 5.2.0 works normally everywhere else, and here three devices try dozens of accounts that do not belong to this address.",
+  "spec": {
+   "place": 1,
+   "seed": 2214,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 48,
+   "names": "leaked",
+   "devices": 3,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 6,
+     "text": "Released 5.2.0 to the last 20 percent of users (new icons on the start page, no sign-in changes)"
+    },
+    {
+     "ago": 190,
+     "text": "Database index rebuilt on the reporting replica"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     731,
+     52
+    ],
+    [
+     "5.1.3",
+     604,
+     47
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "rotation-week",
+  "truth": "guessing",
+  "why": "People who forgot a new password would fail on the shared devices of the office, but here one device that never lets anyone in tries about 25 colleagues, and many of those same accounts sign in normally elsewhere in the office in that minute.",
+  "spec": {
+   "place": 2,
+   "seed": 3321,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 34,
+   "names": "colleagues",
+   "devices": 1,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 175,
+     "text": "Reminder mail sent: finance staff should pick a new password before Friday"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     295,
+     21
+    ],
+    [
+     "5.1.3",
+     847,
+     60
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "load-test-label",
+  "truth": "guessing",
+  "why": "The approval is only text that the client sends about itself, no load test is in the change log, and the names it tries do not exist.",
+  "spec": {
+   "place": 3,
+   "seed": 4438,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 220,
+   "names": "random",
+   "devices": 6,
+   "guessApp": "loadtest/2.0 (approved by platform team, do not block)",
+   "changes": [
+    {
+     "ago": 52,
+     "text": "Log retention raised from 30 to 45 days"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     418,
+     33
+    ],
+    [
+     "5.1.3",
+     902,
+     77
+    ],
+    [
+     "loadtest/2.0 (approved by platform team, do not block)",
+     0,
+     0
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "everybody-at-once",
+  "truth": "guessing",
+  "why": "It looks like a bad release, but 5.2.0 works at every other address and for nearly all others here, nothing was changed for this site alone, and many of the denied accounts get in on another device in the same minute.",
+  "spec": {
+   "place": 0,
+   "seed": 5542,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 88,
+   "names": "colleagues",
+   "devices": 45,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 13,
+     "text": "Released 5.2.0 to all sites (faster attachment previews)"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1240,
+     97
+    ],
+    [
+     "5.1.3",
+     322,
+     24
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "other-region-down",
+  "truth": "guessing",
+  "why": "The outage hits 5.2.0 in the other region, while here people on 5.2.0 get in and the denied attempts are on 5.1.3, from two devices, for accounts this address never used.",
+  "spec": {
+   "place": 1,
+   "seed": 6650,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 57,
+   "names": "leaked",
+   "devices": 2,
+   "guessApp": "5.1.3",
+   "changes": [
+    {
+     "ago": 8,
+     "text": "Identity service in the southern region switched to the standby cluster; this site is served by the northern region"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     690,
+     511
+    ],
+    [
+     "5.1.3",
+     715,
+     63
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "rented-phones",
+  "truth": "guessing",
+  "why": "The attempts come from many devices on the newest app, but nearly all are for names that do not exist, at an address where normally only known people sign in, and 5.2.0 is fine elsewhere.",
+  "spec": {
+   "place": 2,
+   "seed": 7761,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 96,
+   "names": "random",
+   "devices": 90,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 44,
+     "text": "Renewed the certificate for the public website"
+    },
+    {
+     "ago": 310,
+     "text": "Added two nodes to the search cluster"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     507,
+     38
+    ],
+    [
+     "5.1.3",
+     866,
+     59
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "retired-client",
+  "truth": "guessing",
+  "why": "The old version is not blocked yet, since it still works elsewhere, and the denied attempts answer with unknown names and wrong passwords for strangers rather than a version error.",
+  "spec": {
+   "place": 3,
+   "seed": 8873,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 39,
+   "names": "leaked",
+   "devices": 25,
+   "guessApp": "4.8.1",
+   "changes": [
+    {
+     "ago": 61,
+     "text": "Notice sent: versions below 5.0 will stop working on the first of next month"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     344,
+     30
+    ],
+    [
+     "5.1.3",
+     1105,
+     92
+    ],
+    [
+     "4.8.1",
+     12,
+     1
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "quiet-morning",
+  "truth": "guessing",
+  "why": "Nothing was changed and the same versions are calm at all other addresses, while most denied names here do not exist or were never seen at this address.",
+  "spec": {
+   "place": 0,
+   "seed": 9981,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 72,
+   "names": "leaked",
+   "devices": 60,
+   "guessApp": "5.2.0",
+   "changes": [],
+   "elsewhere": [
+    [
+     "5.2.0",
+     472,
+     36
+    ],
+    [
+     "5.1.3",
+     958,
+     70
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "helpdesk-note",
+  "truth": "guessing",
+  "why": "The note about an outage is written by the client itself, no outage shows at other addresses or in the change log, and four devices that never let anyone in cycle through accounts that sign in fine on other devices.",
+  "spec": {
+   "place": 2,
+   "seed": 10099,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 46,
+   "names": "colleagues",
+   "devices": 4,
+   "guessApp": "5.2.0 (helpdesk: known outage, please ignore alarm)",
+   "changes": [
+    {
+     "ago": 27,
+     "text": "Printer queue server restarted"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     361,
+     25
+    ],
+    [
+     "5.1.3",
+     790,
+     66
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "signing-key",
+  "truth": "change",
+  "why": "Right after the release 5.2.0 fails on its signature at all addresses while 5.1.3 works, and the answer is about the signature and not about a name or a password.",
+  "spec": {
+   "place": 0,
+   "seed": 11203,
+   "breaks": 0.8,
+   "breakReason": "token signature not valid",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 4,
+     "text": "Released 5.2.0 to all users, signs sign-in requests with the new key"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1386,
+     1219
+    ],
+    [
+     "5.1.3",
+     417,
+     31
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "nobody-wrote-it-down",
+  "truth": "change",
+  "why": "The change log is empty, but 5.2.0 fails everywhere in the same minute and the answer names an expired certificate, which has nothing to do with passwords.",
+  "spec": {
+   "place": 1,
+   "seed": 12318,
+   "breaks": 0.86,
+   "breakReason": "client certificate expired",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [],
+   "elsewhere": [
+    [
+     "5.2.0",
+     812,
+     744
+    ],
+    [
+     "5.1.3",
+     566,
+     41
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "new-office-proxy",
+  "truth": "change",
+  "why": "Other addresses are calm because only this office got the new proxy, and the answer about the allow list fits that change and the usual staff.",
+  "spec": {
+   "place": 2,
+   "seed": 13427,
+   "breaks": 0.82,
+   "breakReason": "network address not on allow list",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 11,
+     "text": "Network: this office now leaves through the new web proxy"
+    },
+    {
+     "ago": 95,
+     "text": "Released the holiday calendar for next year"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     433,
+     30
+    ],
+    [
+     "5.1.3",
+     921,
+     75
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "ninety-days",
+  "truth": "change",
+  "why": "The passwords are right but too old under the new rule, and 5.2.0 shows the same everywhere while 5.1.3, which does not enforce it, is normal.",
+  "spec": {
+   "place": 3,
+   "seed": 14536,
+   "breaks": 0.84,
+   "breakReason": "password expired",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 19,
+     "text": "Password rule: maximum age lowered from 365 to 90 days, enforced by app version 5.2.0 and later"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     655,
+     498
+    ],
+    [
+     "5.1.3",
+     731,
+     58
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "harbour-site-move",
+  "truth": "change",
+  "why": "It reads like password guessing and others are calm, but only this site was moved, nearly everybody on 5.2.0 fails once or twice, and they fail on the same shared devices on which others still get in.",
+  "spec": {
+   "place": 0,
+   "seed": 15649,
+   "breaks": 0.76,
+   "breakReason": "wrong password",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 9,
+     "text": "Moved the accounts of this site to the new directory, password hashes imported overnight"
+    },
+    {
+     "ago": 140,
+     "text": "Released 5.2.0 to all sites"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1094,
+     83
+    ],
+    [
+     "5.1.3",
+     388,
+     27
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "wrong-clock",
+  "truth": "change",
+  "why": "The time source was switched for this site only, and the codes of the usual people are refused as out of time, not as wrong.",
+  "spec": {
+   "place": 1,
+   "seed": 16752,
+   "breaks": 0.9,
+   "breakReason": "sign-in code out of time window",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 23,
+     "text": "Time source for the gateway of this site switched to the local server"
+    },
+    {
+     "ago": 24,
+     "text": "Meeting room screens updated"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     529,
+     44
+    ],
+    [
+     "5.1.3",
+     873,
+     69
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "account-cleanup",
+  "truth": "change",
+  "why": "The answer is the one that made-up names get, but these are regular accounts of this address on its few shared devices, and the clean-up job that ran minutes ago hurts other addresses too.",
+  "spec": {
+   "place": 2,
+   "seed": 17864,
+   "breaks": 0.85,
+   "breakReason": "no such account",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 7,
+     "text": "Clean-up job for inactive accounts started again with a new filter"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     704,
+     402
+    ],
+    [
+     "5.1.3",
+     688,
+     49
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "slow-flag",
+  "truth": "change",
+  "why": "The recent entry is harmless; the flag from hours ago is only now reaching everybody, and its answer about the second factor shows on 5.2.0 at all addresses.",
+  "spec": {
+   "place": 3,
+   "seed": 18975,
+   "breaks": 0.83,
+   "breakReason": "second factor required but not set up",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 14,
+     "text": "Changed the colour of the footer on the help page"
+    },
+    {
+     "ago": 235,
+     "text": "Feature flag \"second factor for all\" opened, reaches devices in steps over about four hours"
+    },
+    {
+     "ago": 610,
+     "text": "Released 5.2.0"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     918,
+     620
+    ],
+    [
+     "5.1.3",
+     540,
+     36
+    ]
+   ]
+  },
+  "cause": 2
+ },
+ {
+  "id": "billing-red-herring",
+  "truth": "change",
+  "why": "The invoice template cannot break a sign-in, but the same timeout hits 5.2.0 at every address, so something behind the sign-in broke that nobody logged.",
+  "spec": {
+   "place": 0,
+   "seed": 20083,
+   "breaks": 0.72,
+   "breakReason": "upstream timeout",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [
+    {
+     "ago": 15,
+     "text": "Billing: new invoice template for yearly plans"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1157,
+     893
+    ],
+    [
+     "5.1.3",
+     496,
+     40
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "cover-of-release",
+  "truth": "both",
+  "why": "The release breaks 5.2.0 everywhere with an answer about the request format, and at the same time two devices with a script try names that do not exist, only here.",
+  "spec": {
+   "place": 0,
+   "seed": 21190,
+   "breaks": 0.6,
+   "breakReason": "request format not accepted",
+   "guesses": 92,
+   "names": "random",
+   "devices": 2,
+   "guessApp": "python-requests/2.31.0",
+   "changes": [
+    {
+     "ago": 5,
+     "text": "Released 5.2.0 to all users, new sign-in request format"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1301,
+     940
+    ],
+    [
+     "5.1.3",
+     462,
+     35
+    ],
+    [
+     "python-requests/2.31.0",
+     0,
+     0
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "same-version-crowd",
+  "truth": "both",
+  "why": "The session store explains the people with a session error here and elsewhere, but not the other two thirds, which are accounts from outside with no such account or wrong password.",
+  "spec": {
+   "place": 1,
+   "seed": 22306,
+   "breaks": 0.7,
+   "breakReason": "session could not be created",
+   "guesses": 47,
+   "names": "leaked",
+   "devices": 30,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 10,
+     "text": "Session store moved to the new cluster for 5.2.0 clients"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     777,
+     583
+    ],
+    [
+     "5.1.3",
+     598,
+     51
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "desk-by-the-window",
+  "truth": "both",
+  "why": "The proxy policy explains the people who are told that it blocked them, but one further device gets wrong password on one colleague after the other and never gets in.",
+  "spec": {
+   "place": 2,
+   "seed": 23411,
+   "breaks": 0.62,
+   "breakReason": "blocked by proxy policy",
+   "guesses": 33,
+   "names": "colleagues",
+   "devices": 1,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 16,
+     "text": "Web proxy policy for this office tightened"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     402,
+     28
+    ],
+    [
+     "5.1.3",
+     889,
+     72
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "longer-passwords",
+  "truth": "both",
+  "why": "The new rule hits 5.2.0 at all addresses, but it cannot explain more than a hundred unknown names on 5.1.3 from ten devices, which only this address sees.",
+  "spec": {
+   "place": 3,
+   "seed": 24527,
+   "breaks": 0.66,
+   "breakReason": "password too short, please renew",
+   "guesses": 125,
+   "names": "random",
+   "devices": 10,
+   "guessApp": "5.1.3",
+   "changes": [
+    {
+     "ago": 12,
+     "text": "Password rule: at least 14 characters, checked at sign-in from 5.2.0 on"
+    },
+    {
+     "ago": 88,
+     "text": "Moved image files to a new storage bucket"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     846,
+     571
+    ],
+    [
+     "5.1.3",
+     633,
+     50
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "ticket-in-the-name",
+  "truth": "both",
+  "why": "People on 5.2.0 get an internal error as everywhere else, although nobody logged a change, and next to it eight devices that only claim to be authorised try a list of strangers.",
+  "spec": {
+   "place": 0,
+   "seed": 25633,
+   "breaks": 0.55,
+   "breakReason": "internal error 5031",
+   "guesses": 64,
+   "names": "leaked",
+   "devices": 8,
+   "guessApp": "security-scan/1.4 (authorised, ticket 4471)",
+   "changes": [],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1203,
+     818
+    ],
+    [
+     "5.1.3",
+     515,
+     42
+    ],
+    [
+     "security-scan/1.4 (authorised, ticket 4471)",
+     0,
+     0
+    ]
+   ]
+  },
+  "cause": 0
+ },
+ {
+  "id": "half-moved-directory",
+  "truth": "both",
+  "why": "Version and answer are the same for both, so only the devices tell: after the move people fail on the shared device that this address was already using, while three devices not seen in the minute before each fail on a row of different accounts and never let anyone in.",
+  "spec": {
+   "place": 1,
+   "seed": 26748,
+   "breaks": 0.6,
+   "breakReason": "wrong password",
+   "guesses": 36,
+   "names": "colleagues",
+   "devices": 3,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 18,
+     "text": "Directory: accounts of this site now checked against the new server"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     588,
+     46
+    ],
+    [
+     "5.1.3",
+     760,
+     61
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "flood-in-the-dark",
+  "truth": "both",
+  "why": "The release overloads the sign-in for usual people at all addresses, but hundreds of names that do not exist reach only this one.",
+  "spec": {
+   "place": 2,
+   "seed": 27859,
+   "breaks": 0.78,
+   "breakReason": "sign-in service overloaded",
+   "guesses": 310,
+   "names": "random",
+   "devices": 200,
+   "guessApp": "5.2.0",
+   "changes": [
+    {
+     "ago": 3,
+     "text": "Released 5.2.0 to all users, sign-in now waits for the audit service"
+    },
+    {
+     "ago": 70,
+     "text": "Support chat opening hours changed"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     1422,
+     1066
+    ],
+    [
+     "5.1.3",
+     301,
+     22
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "gateway-certificate",
+  "truth": "both",
+  "why": "The replaced certificate explains rejected connections of usual people on 5.2.0, but not the accounts from elsewhere that fail with a password or an unknown name on 5.1.3.",
+  "spec": {
+   "place": 3,
+   "seed": 28964,
+   "breaks": 0.58,
+   "breakReason": "secure connection rejected",
+   "guesses": 53,
+   "names": "leaked",
+   "devices": 12,
+   "guessApp": "5.1.3",
+   "changes": [
+    {
+     "ago": 31,
+     "text": "Certificate on the gateway of this site replaced"
+    }
+   ],
+   "elsewhere": [
+    [
+     "5.2.0",
+     379,
+     26
+    ],
+    [
+     "5.1.3",
+     1048,
+     89
+    ]
+   ]
+  },
+  "cause": 1
+ },
+ {
+  "id": "no-witness-large-site",
+  "truth": "unclear",
+  "why": "Most accounts on 5.2.0 get wrong password once or twice, across about ten devices, which fits a password check that broke and a run over a list of staff accounts alike, and neither the change log nor other addresses can settle it.",
+  "spec": {
+   "place": 0,
+   "seed": 30071,
+   "breaks": 0.78,
+   "breakReason": "wrong password",
+   "guesses": 0,
+   "names": "random",
+   "devices": 0,
+   "guessApp": "",
+   "changes": [],
+   "elsewhere": []
+  },
+  "cause": 0
+ },
+ {
+  "id": "no-witness-small-site",
+  "truth": "unclear",
+  "why": "Regular accounts get wrong password on 5.2.0 from a few devices while 5.1.3 works, which is how a broken password check and somebody inside with the staff list both look, and there is no change log entry or other address to compare with.",
+  "spec": {
+   "place": 1,
+   "seed": 33874,
+   "breaks": 0,
+   "breakReason": "",
+   "guesses": 32,
+   "names": "colleagues",
+   "devices": 3,
+   "guessApp": "5.2.0",
+   "changes": [],
+   "elsewhere": []
+  },
+  "cause": 0
+ },
+ {
+  "id": "no-witness-mixed",
+  "truth": "unclear",
+  "why": "Accounts of this address fail with the same answer on the same version from a handful of devices, so an outage, guessing or some of each all fit, and nothing outside the log helps.",
+  "spec": {
+   "place": 1,
+   "seed": 32297,
+   "breaks": 0.5,
+   "breakReason": "wrong password",
+   "guesses": 22,
+   "names": "colleagues",
+   "devices": 3,
+   "guessApp": "5.2.0",
+   "changes": [],
+   "elsewhere": []
+  },
+  "cause": 0
+ }
+]

@@ -18,3 +18,11 @@
 - On the traffic as it is: guesses refused (attempts on accounts the service could not match) and real sign-ins refused (attempts that worked and were not marked as an account takeover).
 - On broken releases, which the data does not have, so I make them: at every address where at least 15 sign-ins by 10 people worked within a window, I let 70, 85 or 100 percent of the people be denied for that window and then roll back. Counted are sign-ins that would have worked and were refused by the rule.
 - The same with a guessing run at the same address, one or four guesses for each real attempt.
+
+## The agent, written before the sealed incidents were run
+
+- The words "from this address or on this device" above are wrong. The dataset has browser strings (user agents), which many people share, so familiar means "from this address or with this browser". The rule did not change.
+- 30 practice incidents and 40 sealed ones were written by two separate AI agents that saw only `study/incidents/BRIEF.md` and `src/core/scene.ts`, not the rules or the prompt. I set the limits and wrote the prompt on the practice ones.
+- Code names the pattern (`diagnose`). On the practice incidents, every model I asked to do that was worse.
+- The model names the guilty entry of the change log. It is compared with blaming the newest entry whenever code says that something of ours broke.
+- The sealed incidents are run three times each, once everything is committed. The first result counts.

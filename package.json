@@ -1,0 +1,30 @@
+{
+  "name": "locked-out",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "When many sign-ins fail at one address, find out whose they are before blocking it.",
+  "scripts": {
+    "dev": "vite --port 5291",
+    "types": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "build": "npm run types && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^6.0.0",
+    "playwright-core": "1.67.0-alpha-2026-12-17",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

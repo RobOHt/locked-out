@@ -5,7 +5,7 @@ export interface Attempt {
   /** seconds */
   t: number
   ok: boolean
-  /** this account has signed in before from this address, or on this device */
+  /** this account has signed in before from this address, or with this browser */
   familiar: boolean
 }
 
