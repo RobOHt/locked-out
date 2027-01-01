@@ -1,0 +1,117 @@
+{
+ "part": "test",
+ "window": 60,
+ "traffic": {
+  "counts": {
+   "rulings": 29253,
+   "asked": 0,
+   "guesses": 5506884,
+   "guessesRefused": 834694,
+   "real": 2253729,
+   "realRefused": 125,
+   "addresses": 51
+  },
+  "strangers": {
+   "rulings": 29253,
+   "asked": 0,
+   "guesses": 5506884,
+   "guessesRefused": 834695,
+   "real": 2253729,
+   "realRefused": 15,
+   "addresses": 15
+  },
+  "evidence": {
+   "rulings": 29253,
+   "asked": 3,
+   "guesses": 5506884,
+   "guessesRefused": 834694,
+   "real": 2253729,
+   "realRefused": 15,
+   "addresses": 15
+  }
+ },
+ "release": {
+  "n": 0,
+  "addresses": 0,
+  "workingSignIns": 0,
+  "guesses": 0,
+  "familiarShare": [],
+  "counts": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "strangers": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "evidence": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  }
+ },
+ "releaseAndRun": {
+  "n": 0,
+  "addresses": 0,
+  "workingSignIns": 0,
+  "guesses": 0,
+  "familiarShare": [],
+  "counts": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "strangers": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "evidence": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  }
+ },
+ "releaseAndBigRun": {
+  "n": 0,
+  "addresses": 0,
+  "workingSignIns": 0,
+  "guesses": 0,
+  "familiarShare": [],
+  "counts": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "strangers": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  },
+  "evidence": {
+   "blocked": 0,
+   "asked": 0,
+   "shutOut": 0,
+   "releasesWithShutOut": 0,
+   "guessesRefused": 0
+  }
+ }
+}
