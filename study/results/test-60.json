@@ -1,117 +1,157 @@
 {
  "part": "test",
  "window": 60,
+ "attempts": 11664536,
  "traffic": {
   "counts": {
    "rulings": 29253,
    "asked": 0,
-   "guesses": 5506884,
-   "guessesRefused": 834694,
-   "real": 2253729,
+   "unknown": 6455731,
+   "unknownRefused": 834694,
+   "wrong": 1543807,
+   "wrongRefused": 804,
+   "real": 3664990,
    "realRefused": 125,
+   "takeovers": 8,
+   "takeoversRefused": 0,
    "addresses": 51
   },
   "strangers": {
    "rulings": 29253,
    "asked": 0,
-   "guesses": 5506884,
-   "guessesRefused": 834695,
-   "real": 2253729,
-   "realRefused": 15,
+   "unknown": 6455731,
+   "unknownRefused": 834695,
+   "wrong": 1543807,
+   "wrongRefused": 772,
+   "real": 3664990,
+   "realRefused": 17,
+   "takeovers": 8,
+   "takeoversRefused": 0,
    "addresses": 15
   },
   "evidence": {
    "rulings": 29253,
-   "asked": 3,
-   "guesses": 5506884,
-   "guessesRefused": 834694,
-   "real": 2253729,
-   "realRefused": 15,
+   "asked": 2,
+   "unknown": 6455731,
+   "unknownRefused": 834694,
+   "wrong": 1543807,
+   "wrongRefused": 772,
+   "real": 3664990,
+   "realRefused": 17,
+   "takeovers": 8,
+   "takeoversRefused": 0,
    "addresses": 15
   }
  },
  "release": {
   "n": 0,
   "addresses": 0,
-  "workingSignIns": 0,
+  "draws": 21,
+  "working": 0,
   "guesses": 0,
-  "familiarShare": [],
   "counts": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   }
  },
  "releaseAndRun": {
   "n": 0,
   "addresses": 0,
-  "workingSignIns": 0,
+  "draws": 21,
+  "working": 0,
   "guesses": 0,
-  "familiarShare": [],
   "counts": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   }
  },
  "releaseAndBigRun": {
   "n": 0,
   "addresses": 0,
-  "workingSignIns": 0,
+  "draws": 21,
+  "working": 0,
   "guesses": 0,
-  "familiarShare": [],
   "counts": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 0,
-   "asked": 0,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 0
   }
  }
 }

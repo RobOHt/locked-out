@@ -1,135 +1,157 @@
 {
  "part": "test",
  "window": 600,
+ "attempts": 11664536,
  "traffic": {
   "counts": {
    "rulings": 12604,
    "asked": 0,
-   "guesses": 5506884,
-   "guessesRefused": 1546943,
-   "real": 2253729,
+   "unknown": 6455731,
+   "unknownRefused": 1546943,
+   "wrong": 1543807,
+   "wrongRefused": 2140,
+   "real": 3664990,
    "realRefused": 1082,
+   "takeovers": 8,
+   "takeoversRefused": 0,
    "addresses": 340
   },
   "strangers": {
    "rulings": 12604,
    "asked": 0,
-   "guesses": 5506884,
-   "guessesRefused": 1546945,
-   "real": 2253729,
-   "realRefused": 168,
+   "unknown": 6455731,
+   "unknownRefused": 1546945,
+   "wrong": 1543807,
+   "wrongRefused": 1800,
+   "real": 3664990,
+   "realRefused": 229,
+   "takeovers": 8,
+   "takeoversRefused": 0,
    "addresses": 134
   },
   "evidence": {
    "rulings": 12604,
-   "asked": 59,
-   "guesses": 5506884,
-   "guessesRefused": 1546734,
-   "real": 2253729,
-   "realRefused": 162,
-   "addresses": 128
+   "asked": 11,
+   "unknown": 6455731,
+   "unknownRefused": 1546935,
+   "wrong": 1543807,
+   "wrongRefused": 1791,
+   "real": 3664990,
+   "realRefused": 228,
+   "takeovers": 8,
+   "takeoversRefused": 0,
+   "addresses": 133
   }
  },
  "release": {
   "n": 75,
   "addresses": 4,
-  "workingSignIns": 1532,
+  "draws": 21,
+  "working": 1516,
   "guesses": 0,
-  "familiarShare": [
-   0.647,
-   0.647,
-   0.733,
-   1,
-   1
-  ],
   "counts": {
-   "blocked": 62,
-   "asked": 0,
-   "shutOut": 1057,
-   "releasesWithShutOut": 62,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 1127,
+    "least": 1044,
+    "most": 1157
+   },
+   "guessesRefused": 0,
+   "acted": 65,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 62,
-   "asked": 0,
-   "shutOut": 101,
-   "releasesWithShutOut": 17,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 111,
+    "least": 104,
+    "most": 114
+   },
+   "guessesRefused": 0,
+   "acted": 65,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 0,
-   "asked": 62,
-   "shutOut": 0,
-   "releasesWithShutOut": 0,
-   "guessesRefused": 0
+   "shutOut": {
+    "median": 0,
+    "least": 0,
+    "most": 0
+   },
+   "guessesRefused": 0,
+   "acted": 0,
+   "asked": 65
   }
  },
  "releaseAndRun": {
   "n": 75,
   "addresses": 4,
-  "workingSignIns": 1493,
+  "draws": 21,
+  "working": 1508,
   "guesses": 1432,
-  "familiarShare": [
-   0.647,
-   0.647,
-   0.8,
-   1,
-   1
-  ],
   "counts": {
-   "blocked": 75,
-   "asked": 0,
-   "shutOut": 1182,
-   "releasesWithShutOut": 75,
-   "guessesRefused": 930
+   "shutOut": {
+    "median": 1196,
+    "least": 1174,
+    "most": 1253
+   },
+   "guessesRefused": 927,
+   "acted": 75,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 75,
-   "asked": 0,
-   "shutOut": 98,
-   "releasesWithShutOut": 19,
-   "guessesRefused": 930
+   "shutOut": {
+    "median": 105,
+    "least": 101,
+    "most": 110
+   },
+   "guessesRefused": 927,
+   "acted": 75,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 47,
-   "asked": 28,
-   "shutOut": 54,
-   "releasesWithShutOut": 9,
-   "guessesRefused": 542
+   "shutOut": {
+    "median": 36,
+    "least": 14,
+    "most": 75
+   },
+   "guessesRefused": 510,
+   "acted": 49,
+   "asked": 28
   }
  },
  "releaseAndBigRun": {
   "n": 75,
   "addresses": 4,
-  "workingSignIns": 1522,
+  "draws": 21,
+  "working": 1520,
   "guesses": 5728,
-  "familiarShare": [
-   0.647,
-   0.647,
-   0.769,
-   1,
-   1
-  ],
   "counts": {
-   "blocked": 75,
-   "asked": 0,
-   "shutOut": 1185,
-   "releasesWithShutOut": 75,
-   "guessesRefused": 4980
+   "shutOut": {
+    "median": 1188,
+    "least": 1151,
+    "most": 1223
+   },
+   "guessesRefused": 4992,
+   "acted": 75,
+   "asked": 0
   },
   "strangers": {
-   "blocked": 75,
-   "asked": 0,
-   "shutOut": 93,
-   "releasesWithShutOut": 17,
-   "guessesRefused": 4980
+   "shutOut": {
+    "median": 98,
+    "least": 94,
+    "most": 104
+   },
+   "guessesRefused": 4992,
+   "acted": 75,
+   "asked": 0
   },
   "evidence": {
-   "blocked": 74,
-   "asked": 1,
-   "shutOut": 93,
-   "releasesWithShutOut": 17,
-   "guessesRefused": 4914
+   "shutOut": {
+    "median": 98,
+    "least": 92,
+    "most": 104
+   },
+   "guessesRefused": 4980,
+   "acted": 75,
+   "asked": 1
   }
  }
 }

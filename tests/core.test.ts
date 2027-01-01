@@ -4,7 +4,7 @@ import { check, holds, investigate, readTurn, type Ask, type Seen } from '../src
 import { TOOLS, diagnose, isTool, propose, type ToolName } from '../src/core/evidence.ts'
 import { Gate, LIMITS, rule, tally, tooManyDenials } from '../src/core/gate.ts'
 import { play, playAnswer, readSpec, ruled } from '../src/core/incident.ts'
-import { BadLog, cells, readLog, replay } from '../src/core/log.ts'
+import { BadLog, cells, meaningOf, readLog, replay, when } from '../src/core/log.ts'
 import { APP, build, pair, type Spec } from '../src/core/scene.ts'
 
 const base: Spec = { place: 1, seed: 4, breaks: 0, breakReason: 'wrong password', guesses: 0, names: 'random', devices: 5, guessApp: APP.now, changes: [{ ago: 4, text: 'App 5.2.0 goes out' }, { ago: 90, text: 'New banner' }], elsewhere: [['5.2.0', 900, 620], ['5.1.3', 2400, 50]] }
@@ -152,9 +152,31 @@ describe('a log of your own', () => {
     expect(rows[1]!.t - rows[0]!.t).toBe(2)
     expect(skipped).toBe(1)
   })
-  it('says which column is missing', () => {
-    expect(() => readLog('time,user\n1,2')).toThrow(BadLog)
-    expect(() => readLog('time,user\n1,2')).toThrow(/address, result/)
+  it('says which column is missing, and takes a choice', () => {
+    const text = 'when,who,from,went\n2026-12-30 08:00:00,ann,1.1.1.1,ok\n'
+    expect(readLog(text).problem).toMatch(/time, address, account, result/)
+    expect(readLog(text, { time: 0, account: 1, address: 2, result: 3 }).rows).toHaveLength(1)
+    expect(() => readLog('')).toThrow(BadLog)
+  })
+  it('reads the exports people have', () => {
+    const one = (text: string) => { const r = readLog(text); expect(r.problem).toBeUndefined(); return r.rows.map((x) => [x.address, x.account, x.ok, x.t]) }
+    const t = Date.UTC(2026, 11, 30, 8, 15) / 1000
+    expect(one('published,actor.alternateId,client.ipAddress,client.userAgent.rawUserAgent,outcome.result\n2026-12-30T08:15:00.000Z,ann@x.ca,1.1.1.1,UA,SUCCESS\n2026-12-30T08:15:01.000Z,bob@x.ca,1.1.1.1,UA,FAILURE')).toEqual([['1.1.1.1', 'ann@x.ca', true, t], ['1.1.1.1', 'bob@x.ca', false, t + 1]])
+    expect(one('date,type,ip,user_name,user_agent\n2026-12-30T08:15:00.000Z,s,1.1.1.1,ann,UA\n2026-12-30T08:15:01.000Z,fp,1.1.1.1,bob,UA\n2026-12-30T08:15:02.000Z,sapi,1.1.1.1,bob,UA')).toEqual([['1.1.1.1', 'ann', true, t], ['1.1.1.1', 'bob', false, t + 1]])
+    expect(one('Date (UTC),User,Username,IP address,Status,Sign-in error code\n2026-12-30T08:15:00Z,Ann,ann@x.ca,1.1.1.1,Success,0\n2026-12-30T08:15:01Z,Bob,bob@x.ca,1.1.1.1,Failure,50126\n2026-12-30T08:15:02Z,Bob,bob@x.ca,1.1.1.1,Interrupted,50140')).toEqual([['1.1.1.1', 'ann@x.ca', true, t], ['1.1.1.1', 'bob@x.ca', false, t + 1]])
+    expect(one('time_local;remote_addr;remote_user;status\n30/Dec/2026:09:15:00 +0100;1.1.1.1;ann;200\n[30/Dec/2026:08:15:01 +0000];1.1.1.1;-;401\n30/Dec/2026:08:15:02 +0000;1.1.1.1;ann;302')).toEqual([['1.1.1.1', 'ann', true, t], ['1.1.1.1', '', false, t + 1]])
+  })
+  it('knows that an error code of 0 is a success, and a plain 0 is not', () => {
+    expect(meaningOf('0', 'Sign-in error code')).toBe('worked')
+    expect(meaningOf('50126', 'errorCode')).toBe('denied')
+    expect(meaningOf('0', 'success')).toBe('denied')
+    expect(when('12/30/2026, 8:15:00 AM')).toBe(Date.UTC(2026, 11, 30, 8, 15) / 1000)
+  })
+  it('does not learn from somebody it has refused', () => {
+    const lines = ['time,ip,user,ok']
+    for (let i = 0; i < 12; i++) lines.push(`${1_700_000_000 + i},office,x${i},false`)
+    for (let i = 0; i < 5; i++) lines.push(`${1_700_000_020 + i},office,ann,true`)
+    expect(replay(readLog(lines.join('\n')).rows, LIMITS).outcomes[1]!.turnedAway).toBe(5)
   })
   it('finds the office that a block would have locked out', () => {
     const lines = ['time,ip,user,ok']

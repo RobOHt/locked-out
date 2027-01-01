@@ -30,7 +30,7 @@ button.main { background: var(--ink); color: #fff; border-color: var(--ink); } b
 .reveal { margin-top: 14px; } .reveal h2 { font-size: 23px; margin-bottom: 8px; }
 .reveal dl { margin: 16px 0 0; border-top: 1px solid var(--line); } .reveal dl div { display: flex; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); } .reveal dt { color: var(--soft); width: 110px; flex: none; } .reveal dd { margin: 0; font-weight: 600; }
 .after { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 16px 0 0; font-size: 16px; }
-.source { margin-top: 22px; color: var(--soft); font-size: 15.5px; max-width: 50em; }
+.source { margin-top: 16px; color: var(--soft); font-size: 15.5px; max-width: 50em; }
 .key { display: inline-flex; align-items: center; gap: 7px; color: var(--soft); }
 .key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--no); } .key .ring { background: none; border: 2px solid var(--no); } .key .up { background: var(--yes); } .key .away { background: var(--ink); }
 
@@ -45,7 +45,7 @@ button.main { background: var(--ink); color: #fff; border-color: var(--ink); } b
 .sliders label { font-size: 15.5px; } .sliders b { float: right; font-weight: 700; font-variant-numeric: tabular-nums; } .sliders input { display: block; width: 100%; height: 30px; accent-color: var(--ink); margin: 2px 0 0; } .sliders select { display: block; margin-top: 4px; }
 .lanes { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 22px 12px; }
 .lane { display: grid; grid-template-columns: 1fr 210px; grid-template-areas: 'who who' 'dots score'; gap: 8px 24px; align-items: center; padding: 16px 0; } .lanes .lane + .lane { border-top: 1px solid var(--line); }
-.lane .who { grid-area: who; display: flex; gap: 12px; align-items: baseline; } .lane .who h3 { white-space: nowrap; } .lane .who p { color: var(--soft); font-size: 15.5px; } .lane .dots { grid-area: dots; } .score { grid-area: score; font-size: 15.5px; line-height: 1.35; display: grid; gap: 8px; }
+.lane .who { grid-area: who; } .lane .who p { max-width: 52em; } .lane .who h3 { white-space: nowrap; } .lane .who p { color: var(--soft); font-size: 15.5px; } .lane .dots { grid-area: dots; } .score { grid-area: score; font-size: 15.5px; line-height: 1.35; display: grid; gap: 8px; }
 .score b { display: block; font-size: 29px; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .score .bad b { color: var(--no); } .score .good b { color: var(--yes); } .score .said { color: var(--soft); }
 .axis { position: relative; height: 24px; font-size: 14px; color: var(--soft); width: calc(100% - 234px); } .axis span { position: absolute; left: 0; white-space: nowrap; } .axis .end { left: auto; right: 0; }
 
@@ -64,6 +64,7 @@ button.main { background: var(--ink); color: #fff; border-color: var(--ink); } b
 .bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin-top: 12px; font-size: 15px; } .bar i { grid-column: 1 / -1; grid-row: 2; height: 11px; background: var(--paper); border-radius: 3px; } .bar u { display: block; height: 100%; border-radius: 3px; background: #b9bdb5; } .bar.counts u { background: var(--no); } .bar.evidence u { background: var(--yes); } .bar b { font-variant-numeric: tabular-nums; }
 .limits { padding: 0; margin: 28px 0 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 44px; font-size: 16px; color: var(--soft); } .limits b { color: var(--ink); }
 .drop { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border: 1.5px dashed #b4bab2; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; } .drop label { margin-left: auto; }
+.read { margin: 0 0 16px; } .read summary { cursor: pointer; padding: 6px 0; } .fields { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 8px 0 14px; font-size: 15px; } .fields select { display: block; margin-top: 3px; max-width: 240px; }
 .outcomes { width: 100%; margin-top: 14px; } .outcomes tbody th { font-weight: 600; } .outcomes .counts td:nth-child(2) { color: var(--no); font-weight: 700; } .outcomes .evidence td:nth-child(2) { color: var(--yes); font-weight: 700; }
 footer { margin-top: 96px !important; padding-block: 26px 50px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; display: grid; gap: 8px; } footer p { max-width: 60em; }
 

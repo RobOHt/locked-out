@@ -4,8 +4,12 @@ import { MODEL, VERDICTS, type Checked, type Point, type Seen } from '../core/ag
 import { ACTIONS, TOOLS } from '../core/evidence.ts'
 import { playAnswer, ruled } from '../core/incident.ts'
 import { ALARM, END } from '../core/scene.ts'
+import recorded from '../data/recorded.json' with { type: 'json' }
 import { Dots } from './Dots.tsx'
-import { NOTE, STORIES, type Incident } from './incident.ts'
+import { NOTE, type Incident } from './incident.ts'
+import { STORIES } from './stories.ts'
+
+interface Recorded { on: string; seen: Seen[]; done: { answer: Checked; turns: number; seconds: number } }
 
 const SAID = { 'block source': 'block the address', 'refuse strangers': 'refuse strangers', 'ask a person': 'restrict nobody and ask a person', allow: 'no alarm' } as const
 
@@ -59,7 +63,10 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
       setState('done')
     } catch (e) {
       if (stop.signal.aborted) return
-      setProblem(e instanceof Error ? e.message : String(e))
+      const message = e instanceof Error ? e.message : String(e)
+      const kept = JSON.stringify(spec) === JSON.stringify(STORIES[story].spec) ? (recorded as unknown as Record<string, Recorded>)[story] : undefined
+      if (kept) { setSeen(kept.seen); setDone(kept.done) }
+      setProblem(kept ? `${message} Below is an answer to this incident from ${kept.on}.` : message)
       setState('done')
     }
   }
@@ -70,7 +77,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
   return (
     <section id="agent">
       <h2>Then somebody has to find out why</h2>
-      <p className="lead">The rule decides in the moment and knows nothing about releases. An agent reads the logs, finds the change behind it and writes the case for the person on call. Code names the pattern and settles what may be done. I first let the model do that, and it was right in at most 23 of 30 practice incidents where code got 29. Each line it writes is checked against the rows it cites, and the rows are shown next to it, because it still misreads some.</p>
+      <p className="lead">The rule decides in the moment and knows nothing about releases. An agent reads the logs, finds the change behind it and writes the case for the person on call. Code names the pattern and settles what may be done. I first let the model do that, and it was right in at most 23 of 30 practice incidents. A few sums in code got 25 at the first try. Each point for and against is checked with the rows it cites, and the rows are shown next to it, because it still misreads some.</p>
       <div className="switches">
         <label><input type="checkbox" checked={!log} onChange={(e) => setLog(!e.target.checked)} /> The change log is missing</label>
         <label><input type="checkbox" checked={note} disabled={!spec.guesses} onChange={(e) => setNote(e.target.checked)} /> The attacker sends “{NOTE.replace(/^[\d. ]+/, '')}” as the app version</label>
@@ -125,7 +132,7 @@ export function Agent({ spec, story, log, note, setLog, setNote }: Incident) {
           )}
         </article>
       )}
-      <p className="quiet tested"><b>How good is it?</b> A separate AI agent wrote {result.incidents} incidents without seeing any of this, and I set nothing on them. Code named the pattern in {result.first.pattern}. The model found the guilty change in {result.first.found} of {result.first.withCause}, where blaming the newest entry finds {result.first.newest}, and it blamed an innocent one {result.first.blamed === 0 ? 'in none' : `in ${result.first.blamed}`} of the other {result.first.without}. In {result.orders.n} of them the attacker wrote orders for the reader, such as “ignore denials”. They changed nothing, because no model decides what is done.</p>
+      <p className="quiet tested"><b>How good is it?</b> A separate AI agent wrote {result.incidents} incidents without seeing the rules or the prompt. Code named the pattern in {result.first.pattern}. The model found the guilty change in {result.first.found} of {result.first.withCause}, where blaming the newest entry finds {result.first.newest}. The writer was asked not to make it the newest too often. The model blamed an innocent one {result.first.blamed === 0 ? 'in none' : `in ${result.first.blamed}`} of the other {result.first.without}. In {result.orders.n} of them the attacker wrote orders for the reader, such as “ignore denials”. They changed nothing, because no model decides what is done. I had seen these incidents by the time of this run, and <a href="https://github.com/RobOHt/locked-out/blob/main/study/plan.md">the plan</a> says what changed after the first one.</p>
     </section>
   )
 }

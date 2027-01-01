@@ -39,6 +39,10 @@ export class Desk extends DurableObject<Env> {
   }
 }
 
+const SAFE = {
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Strict-Transport-Security': 'max-age=31536000',
+}
 const problem = (message: string, status: number) => Response.json({ problem: message }, { status, headers: { 'Cache-Control': 'no-store' } })
 class Stop extends Error { constructor(message: string, readonly status: number) { super(message) } }
 /** One visitor is one address. With IPv6 a visitor has billions of them, so only the network part counts. */
@@ -118,9 +122,10 @@ export default {
       }
     }
     const reply = await env.ASSETS.fetch(request)
-    if (reply.status === 200 && !url.pathname.startsWith('/assets/')) return reply
     const kept = new Response(reply.body, reply)
-    kept.headers.set('Cache-Control', reply.status === 200 ? 'public, max-age=31536000, immutable' : 'no-store')
+    for (const [k, v] of Object.entries(SAFE)) kept.headers.set(k, v)
+    if (reply.status !== 200 && reply.status !== 304) kept.headers.set('Cache-Control', 'no-store')
+    else if (url.pathname.startsWith('/assets/')) kept.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
     return kept
   },
 } satisfies ExportedHandler<Env>

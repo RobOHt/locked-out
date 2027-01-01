@@ -19,70 +19,102 @@ export function cells(line: string, mark: string): string[] {
   return out
 }
 
-const NAMES = {
-  time: /^(time|timestamp|date|datetime|logintimestamp|eventtime|createdat|ts|at)$/,
-  address: /^(ip|ipaddress|address|source|sourceip|clientip|srcip|remoteaddr)$/,
-  account: /^(account|user|userid|username|email|accountid|subject|principal)$/,
-  result: /^(ok|success|successful|loginsuccessful|result|outcome|status|statuscode)$/,
-  device: /^(browser|device|deviceid|useragent|useragentstring|client)$/,
-}
-const YES = /^(true|1|ok|yes|success|successful|succeeded|allow|allowed|pass|passed|2\d\d|30[2-7])$/i
-const NO = /^(false|0|no|fail|failed|failure|deny|denied|error|invalid|4\d\d|5\d\d)$/i
+export const FIELDS = ['time', 'address', 'account', 'result', 'device'] as const
+export type Field = (typeof FIELDS)[number]
+export type Columns = Record<Field, number>
+export type Meaning = 'worked' | 'denied' | 'left out'
 
-const when = (s: string) => {
+// Column names as they come out of Okta, Auth0, Entra ID, nginx and home made exports. The first one that is there wins.
+const NAMES: Record<Field, string[]> = {
+  time: ['time', 'timestamp', 'datetime', 'date', 'dateutc', 'logintimestamp', 'eventtime', 'eventtimestamp', 'createddatetime', 'createdat', 'published', 'timelocal', 'ts', 'at'],
+  address: ['ip', 'ipaddress', 'address', 'clientip', 'clientipaddress', 'sourceip', 'srcip', 'remoteaddr', 'source'],
+  account: ['account', 'accountid', 'userprincipalname', 'username', 'userid', 'email', 'actoralternateid', 'actorid', 'remoteuser', 'user', 'subject', 'principal'],
+  result: ['result', 'ok', 'success', 'successful', 'loginsuccessful', 'outcomeresult', 'outcome', 'status', 'statuscode', 'errorcode', 'signinerrorcode', 'statuserrorcode', 'type'],
+  device: ['browser', 'useragent', 'useragentstring', 'httpuseragent', 'clientuseragentrawuseragent', 'device', 'deviceid', 'client'],
+}
+
+export function findColumns(head: string[]): Columns {
+  const plain = head.map((h) => h.toLowerCase().replace(/\[.*\]/, '').replace(/[^a-z]/g, ''))
+  return Object.fromEntries(FIELDS.map((f) => [f, NAMES[f].map((n) => plain.indexOf(n)).find((i) => i >= 0) ?? -1])) as Columns
+}
+
+/** What a value probably means. 3xx is left out, because many sign-in forms answer with a redirect either way. */
+export function meaningOf(value: string, column: string): Meaning {
+  const v = value.toLowerCase(), error = /error/i.test(column)
+  if (error && /^\d+$/.test(v)) return Number(v) === 0 ? 'worked' : 'denied'
+  if (/^type$/i.test(column) && /^(s|f|fp|fu|fcoa|fepft)$/.test(v)) return v === 's' ? 'worked' : 'denied'
+  if (/^(true|1|ok|yes|success|successful|succeeded|allow|allowed|pass|passed|2\d\d)$/.test(v)) return 'worked'
+  if (/^(false|0|no|fail|failed|failure|deny|denied|error|invalid|4\d\d|5\d\d)$/.test(v)) return 'denied'
+  return 'left out'
+}
+
+const MONTHS = 'janfebmaraprmayjunjulaugsepoctnovdec'
+/** Times without a zone count as UTC. Only the distance between them matters here. */
+export function when(s: string): number {
   if (/^\d{9,11}(\.\d+)?$/.test(s)) return Number(s)
   if (/^\d{12,14}$/.test(s)) return Number(s) / 1000
-  const plain = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d(?::\d\d(?:\.\d+)?)?)$/.exec(s)
-  return Date.parse(plain ? `${plain[1]}T${plain[2]}Z` : s) / 1000
+  const web = /^\[?(\d\d)\/([a-z]{3})\/(\d{4}):(\d\d:\d\d:\d\d)(?: ([+-]\d\d)(\d\d))?\]?$/i.exec(s)
+  if (web) return Date.parse(`${web[3]}-${String(MONTHS.indexOf(web[2]!.toLowerCase()) / 3 + 1).padStart(2, '0')}-${web[1]}T${web[4]}${web[5] ? `${web[5]}:${web[6]}` : 'Z'}`) / 1000
+  const iso = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d(?::\d\d(?:\.\d{1,9})?)?)\s*(Z|UTC|[+-]\d\d:?\d\d)?$/i.exec(s)
+  if (iso) return Date.parse(`${iso[1]}T${iso[2]!.replace(/(\.\d{3})\d+$/, '$1')}${!iso[3] || /^(z|utc)$/i.test(iso[3]) ? 'Z' : iso[3].replace(/^(...)(\d\d)$/, '$1:$2')}`) / 1000
+  const zone = /(z|utc|gmt|[+-]\d\d:?\d\d)$/i.test(s)
+  return Date.parse(zone ? s : `${s} UTC`) / 1000
 }
 
-export function readLog(text: string): { rows: LogRow[]; skipped: number } {
+export interface Read { head: string[]; columns: Columns; results: { value: string; count: number; meaning: Meaning }[] }
+
+export function readLog(text: string, chosen: Partial<Columns> = {}, meanings: Record<string, Meaning> = {}): { rows: LogRow[]; skipped: number; read: Read; problem?: string } {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim())
   if (lines.length < 2) throw new BadLog('The file has no rows.')
   const mark = [',', ';', '\t'].map((m) => [cells(lines[0]!, m).length, m] as const).sort((a, b) => b[0] - a[0])[0]![1]
-  const head = cells(lines[0]!, mark).map((h) => h.toLowerCase().replace(/\[.*\]/, '').replace(/[^a-z]/g, ''))
-  const find = (k: keyof typeof NAMES) => head.findIndex((h) => NAMES[k].test(h))
-  const col = { time: find('time'), address: find('address'), account: find('account'), result: find('result'), device: find('device') }
-  const missing = (['time', 'address', 'account', 'result'] as const).filter((k) => col[k] < 0)
-  if (missing.length) throw new BadLog(`I could not find a column for ${missing.join(', ')}. The first line has to name the columns, for example time, address, account, result, browser.`)
+  const head = cells(lines[0]!, mark)
+  const columns = { ...findColumns(head), ...chosen }
+  const counts = new Map<string, number>()
+  const read = (): Read => ({ head, columns, results: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, count]) => ({ value, count, meaning: meanings[value] ?? meaningOf(value, head[columns.result] ?? '') })) })
+  const missing = (['time', 'address', 'account', 'result'] as const).filter((k) => columns[k] < 0)
+  if (missing.length) return { rows: [], skipped: 0, read: read(), problem: `I could not find a column for ${missing.join(', ')}. Choose it below.` }
+  const means = new Map<string, Meaning>()
   const rows: LogRow[] = []
   let skipped = 0
   for (const line of lines.slice(1)) {
-    const c = cells(line, mark)
-    const t = when(c[col.time] ?? ''), result = c[col.result] ?? '', address = c[col.address] ?? ''
-    const ok = YES.test(result)
-    if (!Number.isFinite(t) || !address || (!ok && !NO.test(result))) { skipped++; continue }
-    rows.push({ t, address, account: c[col.account] ?? '', device: col.device < 0 ? '' : (c[col.device] ?? ''), ok })
+    const c = cells(line, mark), value = c[columns.result] ?? ''
+    counts.set(value, (counts.get(value) ?? 0) + 1)
+    let m = means.get(value)
+    if (!m) means.set(value, (m = meanings[value] ?? meaningOf(value, head[columns.result]!)))
+    const t = when(c[columns.time] ?? ''), address = c[columns.address] ?? ''
+    if (!Number.isFinite(t) || !address || m === 'left out') { skipped++; continue }
+    rows.push({ t, address, account: (c[columns.account] ?? '').replace(/^-$/, ''), device: columns.device < 0 ? '' : (c[columns.device] ?? ''), ok: m === 'worked' })
   }
-  if (!rows.length) throw new BadLog('No row could be read. The time has to look like 2026-12-30 08:15:00, and the result like true, false, 200 or 401.')
-  return { rows: rows.sort((a, b) => a.t - b.t), skipped }
+  return { rows: rows.sort((a, b) => a.t - b.t), skipped, read: read(), ...(rows.length ? {} : { problem: 'No row could be read. Check below which column is which, and what the results mean.' }) }
 }
 
 export interface Outcome { policy: Policy; rulings: number; asked: number; turnedAway: number; people: number; deniedRefused: number; worst: { address: string; turnedAway: number }[] }
 
-export function replay(rows: LogRow[], limits: Limits): { attempts: number; worked: number; denied: number; addresses: number; familiar: number; outcomes: Outcome[] } {
-  const known = new Set<string>()
+export function replay(rows: LogRow[], limits: Limits): { attempts: number; worked: number; denied: number; addresses: number; outcomes: Outcome[] } {
   const policies: Policy[] = ['counts', 'strangers', 'evidence']
-  const state = policies.map((policy) => ({ policy, gates: new Map<string, Gate>(), away: new Map<string, number>(), people: new Set<string>(), denied: 0 }))
+  // Each rule learns only from the sign-ins that it let through itself.
+  const state = policies.map((policy) => ({ policy, known: new Set<string>(), gates: new Map<string, Gate>(), away: new Map<string, number>(), people: new Set<string>(), denied: 0 }))
   const addresses = new Set<string>()
-  let worked = 0, familiarOnes = 0
+  let worked = 0
   for (const r of rows) {
     addresses.add(r.address)
+    if (r.ok) worked++
     const here = `${r.account}\u0000a${r.address}`, with_ = r.device && `${r.account}\u0000d${r.device}`
-    const familiar = !!r.account && (known.has(here) || (!!with_ && known.has(with_)))
-    if (r.ok) { worked++; if (familiar) familiarOnes++ }
     for (const s of state) {
+      const familiar = !!r.account && (s.known.has(here) || (!!with_ && s.known.has(with_)))
       let g = s.gates.get(r.address)
       if (!g) s.gates.set(r.address, (g = new Gate(s.policy, limits)))
-      if (g.step({ t: r.t, ok: r.ok, familiar, ...(r.account ? { account: r.account } : {}) })) continue
-      if (!r.ok) { s.denied++; continue }
-      s.away.set(r.address, (s.away.get(r.address) ?? 0) + 1)
-      s.people.add(r.account)
+      if (g.step({ t: r.t, ok: r.ok, familiar, ...(r.account ? { account: r.account } : {}) })) {
+        if (r.ok && r.account) { s.known.add(here); if (with_) s.known.add(with_) }
+      } else if (!r.ok) s.denied++
+      else {
+        s.away.set(r.address, (s.away.get(r.address) ?? 0) + 1)
+        s.people.add(r.account)
+      }
     }
-    if (r.ok && r.account) { known.add(here); if (with_) known.add(with_) }
   }
   return {
-    attempts: rows.length, worked, denied: rows.length - worked, addresses: addresses.size, familiar: familiarOnes,
+    attempts: rows.length, worked, denied: rows.length - worked, addresses: addresses.size,
     outcomes: state.map((s) => {
       const gates = [...s.gates.values()]
       return {

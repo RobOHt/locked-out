@@ -3,11 +3,12 @@ import { LIMITS, type Policy } from '../core/gate.ts'
 import { play } from '../core/incident.ts'
 import { ALARM, END, type Spec } from '../core/scene.ts'
 import { Dots } from './Dots.tsx'
-import { STORIES, type Incident, type Story } from './incident.ts'
+import type { Incident } from './incident.ts'
+import { STORIES, type Story } from './stories.ts'
 
 const LANES: { policy: Policy; name: string; about: string }[] = [
-  { policy: 'counts', name: 'By counts', about: 'Blocks the address when 12 or more sign-ins, and at least half, are denied in a minute.' },
-  { policy: 'evidence', name: 'By evidence', about: 'Waits for the same alarm, then looks whose sign-ins fail. Strangers are refused, people who belong here never are.' },
+  { policy: 'counts', name: 'By counts', about: 'My stand-in for a rule that counts. It blocks the address when 12 or more sign-ins, and at least half, are denied in a minute.' },
+  { policy: 'evidence', name: 'By evidence', about: 'Waits for the same alarm, then looks whose sign-ins fail. It refuses strangers or asks a person. Accounts that signed in before, here or with this browser, always get through.' },
 ]
 
 export function Lane({ spec, policy, name, about }: { spec: Spec; policy: Policy; name: string; about: string }) {
@@ -30,7 +31,7 @@ export function Replay({ story, spec, open, change }: Incident) {
   return (
     <section id="replay">
       <h2>Five minutes at one address</h2>
-      <p className="lead">The people and their timing are real patterns from a shared address with 71 accounts. I added the trouble. It starts after one minute, and a broken release is rolled back a minute later. A block lasts {LIMITS.hold / 60} minutes.</p>
+      <p className="lead">The sign-ins come from five busy stretches at one shared address in the dataset, with six hours shown as one minute. I added the trouble. It starts after one minute, and a broken release is rolled back a minute later. A block lasts {LIMITS.hold / 60} minutes.</p>
       <div className="tabs" role="group" aria-label="What goes wrong">
         {(Object.keys(STORIES) as Story[]).map((s) => <button key={s} aria-pressed={s === story} onClick={() => open(s)}>{STORIES[s].name}</button>)}
       </div>
@@ -43,7 +44,7 @@ export function Replay({ story, spec, open, change }: Incident) {
         {LANES.map((l) => <Lane key={l.policy} spec={spec} {...l} />)}
         <p className="axis"><span>0:00</span><span style={{ left: `${(100 * ALARM) / END}%` }}>1:00 trouble starts</span><span style={{ left: '40%' }}>2:00 rollback</span><span className="end">5:00</span></p>
       </div>
-      <p className="after"><span className="key"><i className="full" /> signed in here before</span><span className="key"><i className="ring" /> never seen here</span><span className="key"><i className="away" /> would have worked, but the rule turned it away</span><span className="key">Above the line: worked. Below: denied.</span></p>
+      <p className="after"><span className="key"><i className="full" /> signed in before, here or with this browser</span><span className="key"><i className="ring" /> not seen before</span><span className="key"><i className="away" /> would have worked, but the rule turned it away</span><span className="key">Above the line: worked. Below: denied.</span></p>
     </section>
   )
 }

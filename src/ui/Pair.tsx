@@ -17,7 +17,7 @@ export function Pair() {
   return (
     <section className="pair">
       <h1>{sides[0]!.denied} of {sides[0]!.attempts} sign-ins failed.<br />Which address do you block?</h1>
-      <p className="lead">Two shared addresses, one minute each, with the same counts. At one of them somebody is guessing. At the other a release went wrong, and a block would lock out everybody who works there.</p>
+      <p className="lead">Two shared addresses with the same counts in one minute. At one of them somebody is guessing. At the other a release went wrong, and a block would lock out the people who work there.</p>
       <div className="sides">
         {sides.map((s) => (
           <article key={s.id} className={picked ? (picked === s.id ? 'picked' : 'other') : ''}>
@@ -34,11 +34,12 @@ export function Pair() {
         ))}
       </div>
       {picked ? (
-        <p className="after">{picked === 'B' ? 'That was the right one.' : 'You just locked out an office.'} The counts could not tell you. <span className="key"><i className="full" /> signed in here before</span><span className="key"><i className="ring" /> never seen here</span></p>
+        <p className="after">{picked === 'B' ? 'That was the right one.' : 'You just locked out an office.'} The counts could not tell you. <span className="key"><i className="full" /> signed in before, here or with this browser</span><span className="key"><i className="ring" /> not seen before</span></p>
       ) : (
         <p className="after"><span className="key"><i className="up" /> worked</span><span className="key"><i className="full" /> denied</span></p>
       )}
-      <p className="source">NoxBastion's response simulator shows the same counts, {sides[0]!.denied} of {sides[0]!.attempts}, for a failed <a href="https://noxbastion.com/#demo/saas/case/0">SSO rollout</a> and suggests a block of 180 seconds. Their page says that this decision uses request counts alone and that <a href="https://noxbastion.com/industries/saas">other signals need a separate review</a>. This is a try at that review.</p>
+      <p className="source">Both come from a <a href="https://github.com/das-group/rba-dataset">public dataset</a> of sign-ins, with six hours shown as one minute. The guessing was in the data. The outage I added, until the counts were the same.</p>
+      <p className="source">NoxBastion's response simulator shows the same counts, {sides[0]!.denied} of {sides[0]!.attempts}, for a failed <a href="https://noxbastion.com/#demo/saas/case/0">SSO rollout</a> and suggests a block of 180 seconds. Their page says that this decision uses request counts alone and that <a href="https://noxbastion.com/industries/saas">other signals need a separate review</a>. This is a try at that review. They are careful about blocking too. It needs the customer's approval after at least 72 hours of watching, and in <a href="https://noxbastion.com/website-protection">another example</a> the person on call finds out that the customers share an office network, and blocks nobody.</p>
     </section>
   )
 }

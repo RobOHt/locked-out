@@ -2,7 +2,7 @@ import main from '../../study/results/test-21600.json' with { type: 'json' }
 
 const n = (x: number) => x.toLocaleString('en')
 const RULES = [['counts', 'Block the address'], ['strangers', 'Always refuse only strangers'], ['evidence', 'Look whose sign-ins fail first']] as const
-const share = (a: number, b: number) => Math.round((1000 * a) / b) / 10
+const share = (a: number, b: number) => Math.round((100 * a) / b)
 
 function Bars({ title, about, values }: { title: string; about: string; values: number[] }) {
   const most = Math.max(...values)
@@ -17,20 +17,22 @@ function Bars({ title, about, values }: { title: string; about: string; values: 
 }
 
 export function Study() {
-  const t = main.traffic, r = main.release, b = main.releaseAndBigRun
+  const t = main.traffic, r = main.release, one = main.releaseAndRun, four = main.releaseAndBigRun
   return (
     <section id="study">
       <h2>Tested on 11.7 million sign-ins</h2>
-      <p className="lead">A public dataset holds 31 million attempts from a year at a Norwegian sign-in service. I set the rule on three months of it and then ran it once over the next four. Real people are turned away far less often, and {share(t.evidence.guessesRefused, t.counts.guessesRefused)}% of the guesses that a block would stop are still stopped.</p>
+      <p className="lead">A public dataset holds 31 million attempts from a year at a Norwegian sign-in service. I set the rule on three months of it and ran it over the next four. It turns away half as many working sign-ins as a block of the address, and when a release breaks, {share(r.evidence.shutOut.median, r.counts.shutOut.median)} where a block turns away 100.</p>
       <div className="figures">
         <Bars title="Working sign-ins turned away" about="November 2020 to February 2021, the traffic as it was" values={RULES.map(([k]) => t[k].realRefused)} />
-        <Bars title="The same when a release breaks" about={`${n(r.n)} outages that I added at ${r.addresses} shared addresses`} values={RULES.map(([k]) => r[k].shutOut)} />
-        <Bars title="A broken release during a guessing run" about="The hardest case, four guesses for every real attempt" values={RULES.map(([k]) => b[k].shutOut)} />
+        <Bars title="The same when a release breaks" about={`${n(r.n)} outages that I added at ${r.addresses} shared addresses, median of ${r.draws} draws`} values={RULES.map(([k]) => r[k].shutOut.median)} />
+        <Bars title="A broken release and a guessing run" about="One guess for every real attempt at the same address" values={RULES.map(([k]) => one[k].shutOut.median)} />
       </div>
       <ul className="limits">
-        <li><b>What it costs.</b> A person was asked {n(t.evidence.asked)} times, about {Math.round(t.evidence.asked / 120)} a day for a service with 97,000 sign-ins a day. In the hardest case {share(b.evidence.guessesRefused, b.guesses)}% of the guesses were refused, where a block of the address stops {share(b.counts.guessesRefused, b.guesses)}%.</li>
-        <li><b>One unfamiliar sign-in means little.</b> About half of the real ones in this data are from an address and a browser the account has not used before. Only twelve or more together say something, so no alarm goes off over one person.</li>
-        <li><b>It does not see a careful attacker.</b> Most guesses in the data come so slowly that no alarm goes off. And guesses at the accounts of this office, from inside it, look familiar, which is why the last example above goes to a person.</li>
+        <li><b>Where the gain comes from.</b> On normal traffic nearly all of it comes from refusing strangers and not the whole address. To look whose sign-ins fail first pays off when a release breaks. The dataset has no outages, so that part rests on the ones I made.</li>
+        <li><b>What a block does better.</b> With an outage and a guessing run of the same size, the rule mostly asks a person. It refused {share(one.evidence.guessesRefused, one.guesses)}% of the guesses, and a block {share(one.counts.guessesRefused, one.guesses)}%. With four times as many guesses it was {share(four.evidence.guessesRefused, four.guesses)}% and {share(four.counts.guessesRefused, four.guesses)}%.</li>
+        <li><b>What is stopped.</b> Of the attempts on accounts that do not exist, it refuses as many as a block does, {n(t.evidence.unknownRefused)} and {n(t.counts.unknownRefused)}. Those could not have got in anyway. Of the wrong passwords on real accounts it refuses {n(t.evidence.wrongRefused)}, and a block {n(t.counts.wrongRefused)}. None of the three stopped any of the {t.counts.takeovers} marked account takeovers.</li>
+        <li><b>What fools it.</b> Everybody gets a new account number, for example when a customer changes the identity provider. Then they are all strangers and are refused until a person looks. Somebody who knows the browser an account uses can pass as familiar. And a slow attacker sets off no alarm.</li>
+        <li><b>One unfamiliar sign-in means little.</b> About half of the real ones in this data come from an address and a browser the account has not used before. That is why new colleagues are still refused during a guessing run.</li>
         <li><b>The clock is stretched.</b> This service is quiet, with 55 sign-ins a minute over 3.5 million addresses, so six hours of it stand for one minute here. The <a href="https://github.com/RobOHt/locked-out#results">results for other lengths</a> are in the code.</li>
       </ul>
     </section>
